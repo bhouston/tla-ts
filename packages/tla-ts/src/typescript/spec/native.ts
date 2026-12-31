@@ -11,6 +11,8 @@ import { isPlainMember } from "./lowered-instance";
 import { createMoves } from "./native-moves";
 import { createNativeUnits, isPrimitive, type FunctionNode } from "./native-units";
 import { CHARACTERS, getUnitsOf, isTlaString } from "./units";
+import { isIndexKey } from "./native-helpers";
+export { isIndexKey } from "./native-helpers";
 
 const {
   isArrayBindingPattern,
@@ -411,9 +413,6 @@ interface PlainFunction {
   statementCount: number;
   loops: { name: string; formals: string[]; body: string }[];
 }
-
-export const isIndexKey = (text: string) =>
-  /^(?:0|[1-9][0-9]*)$/.test(text) && Number(text) < 2 ** 32 - 1;
 
 interface Scope {
   m: string;

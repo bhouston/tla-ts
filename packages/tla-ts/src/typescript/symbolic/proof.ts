@@ -85,6 +85,7 @@ import {
   type MemberKey,
   type Stored,
 } from "./values";
+import { getRoot } from "./proof-helpers";
 
 const MOST_DECISIONS = 200;
 
@@ -201,8 +202,6 @@ const getOrigin = (cell: Cell): Origin =>
       : { owner: cell.object, path: cell.kind === "property" ? getKeyName(cell.key) : CONTENTS };
 
 const CONTENTS = "[]";
-
-const getRoot = (path: string) => path.split(".")[0];
 
 const hasSameShape = (object: JsObject, before: ObjectState) => {
   const entries = [...(object.entries ?? [])];

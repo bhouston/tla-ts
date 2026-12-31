@@ -19,6 +19,7 @@ import {
 } from "../program";
 import { getHostSystem, type ProgramSystem } from "../system";
 import { stripTypes } from "./strip-types";
+import { comparePatternKeys } from "./resolve-helpers";
 
 // The options that a program's modules resolve by where no project holds its entry: Node's.
 const NODE_OPTIONS: ts.CompilerOptions = {
@@ -537,20 +538,6 @@ const resolveTarget = (
     return undefined;
   }
   return target === null ? null : "invalid-target";
-};
-
-const comparePatternKeys = (left: string, right: string) => {
-  const aIndex = left.indexOf("*");
-  const bIndex = right.indexOf("*");
-  const aBase = aIndex === -1 ? left.length : aIndex + 1;
-  const bBase = bIndex === -1 ? right.length : bIndex + 1;
-  return aBase !== bBase
-    ? Math.sign(bBase - aBase)
-    : aIndex === -1
-      ? 1
-      : bIndex === -1
-        ? -1
-        : Math.sign(right.length - left.length);
 };
 
 const resolveMap = (

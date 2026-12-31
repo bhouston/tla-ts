@@ -15,6 +15,7 @@ import { createSolver, DEFAULT_WORK_LIMIT, type Solve } from "./solve";
 import { isReassigned } from "./top-level";
 import { createTerms, evaluateTerms, getSubterms, type Assignment, type Term } from "./terms";
 import type { Value } from "./values";
+import { isSyntaxError } from "./compare-functions-helpers";
 
 export interface FunctionReference extends ReplayedFunction {
   label: string;
@@ -45,8 +46,6 @@ export interface FunctionPair {
   subject: string;
   isExact: boolean;
 }
-
-const isSyntaxError = (code: number) => code < 1200 || code === 2300 || code === 2451;
 
 const findFunction = (file: ts.SourceFile, name: string) => {
   for (const statement of file.statements) {

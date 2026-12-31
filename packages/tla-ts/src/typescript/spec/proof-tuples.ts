@@ -1,13 +1,12 @@
 import { getSequenceElements, type Value } from "../../values";
 import { isFunction } from "./proof-terms";
+import { writeTuple } from "./proof-tuples-helpers";
 
 /** A lemma of what an operator gives for tuples of a known length, whatever their elements. */
 export interface TupleLemma {
   name: string;
   proof: string;
 }
-
-const writeTuple = (elements: readonly string[]) => `<<${elements.join(", ")}>>`;
 
 const createTupleLemma = (
   name: string,

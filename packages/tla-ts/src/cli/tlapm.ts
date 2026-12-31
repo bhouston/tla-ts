@@ -42,6 +42,7 @@ import { formatTlcDate } from "../tlc/messages";
 import { TLAPM_COMMAND, USAGE, type ParsedArgs } from "./options";
 import { getInputPaths, isProgramPath } from "./shared";
 import { formatTlapmConfig } from "./tlapm-config";
+import { getDirectoryPrefix } from "./tlapm-helpers";
 
 interface TlapmArgument {
   name: string;
@@ -242,9 +243,6 @@ const getArgumentError = (args: string[]) => {
 
 const isImplicit = (path: string) =>
   !isAbsolute(path) && !path.startsWith("./") && !path.startsWith("../");
-
-const getDirectoryPrefix = (directory: string) =>
-  directory === "" || directory.endsWith("/") ? directory : `${directory}/`;
 
 const readSource = (path: string, file = path) =>
   fileSystem.existsSync(path)

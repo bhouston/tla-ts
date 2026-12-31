@@ -11,6 +11,7 @@ import {
 } from "./ocaml-marshal";
 import { getBudget } from "../prep/methods";
 import { getFailureReason, isProvedAttempt, type ProofAttempt } from "../results";
+import { pad } from "./cache-helpers";
 
 export type FingerprintTable = Map<string, OcamlValue[]>;
 
@@ -211,8 +212,6 @@ const encodeTable = (table: FingerprintTable) => {
   }
   return createBlock(0, createBlock(0, table.size, createBlock(0, ...buckets), 0, 512));
 };
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 const getHistory = (path: string) => {
   const history = `${path}.history`;

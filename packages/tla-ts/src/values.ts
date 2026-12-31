@@ -6239,7 +6239,7 @@ interface FilterStream {
   kind: "Filter";
   set: FilteredSetValue;
   base: ElementStream;
-  test: (element: Value) => boolean;
+  accepts: (element: Value) => boolean;
   end: (() => void) | undefined;
 }
 
@@ -6470,7 +6470,7 @@ const openPart = (value: Value): ElementStream => {
       kind: "Filter",
       set: value,
       base,
-      test: pass?.test ?? getPlainTest(value),
+      accepts: pass?.test ?? getPlainTest(value),
       end: pass?.end,
     };
     sets?.pop();
@@ -6573,7 +6573,7 @@ const resetStream = (stream: ElementStream): void => {
     case "Filter": {
       resetStream(stream.base);
       const pass = stream.set.startPass?.(false);
-      stream.test = pass?.test ?? getPlainTest(stream.set);
+      stream.accepts = pass?.test ?? getPlainTest(stream.set);
       stream.end = pass?.end;
       return;
     }
@@ -6612,7 +6612,7 @@ const getNextElement = (stream: ElementStream): Value | undefined => {
         element !== undefined;
         element = getNextElement(stream.base)
       ) {
-        if (stream.test(element)) return element;
+        if (stream.accepts(element)) return element;
       }
       stream.end?.();
       return undefined;

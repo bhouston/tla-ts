@@ -187,6 +187,14 @@ import {
   saveParsedFileMeta,
   UNIT_FORMAT_VERSION,
 } from "./module-unit";
+import {
+  hasPositionInRange,
+  isSimpleCapitalWord,
+  isWordCharCode,
+  getEvalBody,
+  getBuiltinModuleFile,
+  getPrimordialOwner,
+} from "./compile-helpers";
 
 const {
   isArrayBindingPattern,
@@ -675,23 +683,6 @@ const compact = (definitions: readonly CodeDefinition[]): NamedDefinition[] => {
   ];
 };
 
-const isSimpleCapitalWord = (text: string): boolean => {
-  const first = text.charCodeAt(0);
-  if (first < 65 || first > 90) return false;
-  for (let index = 1; index < text.length; index++) {
-    const code = text.charCodeAt(index);
-    if (!(
-      (code >= 65 && code <= 90) ||
-      (code >= 97 && code <= 122) ||
-      (code >= 48 && code <= 57) ||
-      code === 95
-    )) {
-      return false;
-    }
-  }
-  return true;
-};
-
 const addWordNames = (text: string, out: string[]) => {
   if (text.length === 0) return;
   const first = text.charCodeAt(0);
@@ -753,9 +744,6 @@ interface IntlTextTemplate {
 const INTL_TEXT_DEF_NAME_RE = /^Intl(?:Table|Shared|Learned)\d+$/;
 const MAX_INTL_TEXT_TEMPLATE_CACHE = 4096;
 const intlTextTemplateCache = new Map<string, IntlTextTemplate>();
-
-const isWordCharCode = (ch: number): boolean =>
-  (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) || (ch >= 48 && ch <= 57) || ch === 95;
 
 const getIntlBodyTemplate = (body: string): IntlTextTemplate => {
   const hit = intlTextTemplateCache.get(body);
@@ -3036,8 +3024,6 @@ const findContextBody = (node: ts.Node, start: number, end: number): ts.Node | u
     ? node
     : forEachChild(node, (child) => findContextBody(child, start, end));
 
-const getEvalBody = (source: string) => (source.startsWith("#!") ? `//${source.slice(2)}` : source);
-
 // V8 parses a direct eval with the new.target, super and private names of its caller's scope.
 const parseEvalSource = (key: EvalKey): EvalParse => {
   const source = getEvalBody(key.source);
@@ -3349,9 +3335,6 @@ const isNamingEventTarget = createNamingTest(EVENT_TARGET_GLOBALS);
 
 const isNamingDomException = createNamingTest(DOM_EXCEPTION_GLOBALS);
 
-const getBuiltinModuleFile = (id: string) =>
-  `${id.startsWith("node:") ? id : `node:${id}`}:commonjs`;
-
 const isOnlyImportCalled = (sourceFile: ts.SourceFile, specifier: string) => {
   const isRequested = (node: ts.Node): boolean =>
     ((isImportDeclaration(node) || isExportDeclaration(node)) &&
@@ -3483,17 +3466,6 @@ const findMatchPositions = (text: string, pattern: RegExp): number[] => {
     positions.push(match.index);
   }
   return positions;
-};
-
-const hasPositionInRange = (positions: readonly number[], start: number, end: number): boolean => {
-  let low = 0;
-  let high = positions.length;
-  while (low < high) {
-    const mid = (low + high) >>> 1;
-    if (positions[mid] < start) low = mid + 1;
-    else high = mid;
-  }
-  return low < positions.length && positions[low] < end;
 };
 
 const collectSpecifierEntries = (
@@ -3734,9 +3706,6 @@ const PRIMORDIAL_OWNERS = [
   "decodeURIComponent",
   "encodeURIComponent",
 ];
-
-const getPrimordialOwner = (owner: string) =>
-  owner === "TypedArray" ? "Reflect.getPrototypeOf(Uint8Array)" : owner;
 
 const getDestructured = (source: string, from: string) =>
   [

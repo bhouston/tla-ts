@@ -157,6 +157,15 @@ import {
   isNormalizedSet,
   setNormalized,
 } from "./values";
+import {
+  parseSmallNonNegInt,
+  isSimpleIdent,
+  isNullShape,
+  NULL_FIELD,
+  getLazyCode,
+  canCall,
+  getTableCapacity,
+} from "./typed-tier-helpers";
 
 configureTypedTierRuntime({
   getMaximumSetSize,
@@ -415,7 +424,6 @@ const addAtom = (type: StrType, plains: Plains, value: Value) => {
 const createMix = (): MixType => ({ kind: "Mix", target: undefined });
 
 const createOption = (): OptType => ({ kind: "Opt", target: undefined });
-const NULL_FIELD = "\u0000";
 const MAXIMUM_COMPARISONS = 8;
 const MAXIMUM_INSERTION_SORT = 32;
 const MAXIMUM_SCANNED_KEYS = 16;
@@ -1161,15 +1169,7 @@ const getMaskElementsCode = (type: Type, plains: Plains, code: string) =>
       ? `H.strBits(R, RI, ${code})`
       : `H.bits(${code})`;
 
-const parseSmallNonNegInt = (code: string, limit: number): number | undefined => {
-  if (!/^\d+$/.test(code)) return undefined;
-  const value = Number(code);
-  return value < limit ? value : undefined;
-};
-
 const isNumericTypeKind = (kind: Type["kind"]) => kind === "Int" || kind === "Str";
-
-const isSimpleIdent = (code: string) => /^[a-zA-Z_$]\w*$/.test(code);
 
 const getIndexRange = (
   program: Program,
@@ -2734,8 +2734,6 @@ const isScalarType = (type: Type, plains: Plains) =>
   (type.kind === "Set" && isMask(type, plains)) ||
   getFnPack(type, plains) !== undefined;
 
-const isNullShape = (names: string[]) => names.length === 1 && names[0] === NULL_FIELD;
-
 // TLC orders untyped model values before records, and records of different fields by their number of fields, then by their names.
 const compareShapes = (left: string[], right: string[]) => {
   if (isNullShape(left) || isNullShape(right)) {
@@ -3307,8 +3305,6 @@ const getNextFrame = (frame: Frame): Frame => ({
 
 const withBinding = (scope: TierScope, name: string, binding: Binding): TierScope =>
   new Map(scope).set(name, binding);
-
-const getLazyCode = (name: string) => `(${name} ??= ${name}f())`;
 
 const mayWriteTemporary = (code: string) => /\bt\b|(?<![.\w$])[\w$]+\(|[)\]]\(/.test(code);
 
@@ -8230,8 +8226,6 @@ const compileFunctionWays = (
   };
 };
 
-const canCall = (code: string) => /[\w$\])]\s*\(/.test(code);
-
 // The number of ways an action that assigns no variable holds, as TLC branches on it, or a boolean if it never branches.
 const compileWays = (program: Program, expression: Expression, frame: Frame): Compiled => {
   if (hasStep(program, expression, frame)) throw UNSUPPORTED;
@@ -8965,7 +8959,6 @@ const growBytes = (bytes: Bytes) => {
 
 const FINGERPRINT_PAGE_SIZE = 1 << 18;
 const FINGERPRINT_RUNS = 256;
-const TABLE_LOAD = 7 / 8;
 const INITIAL_TABLE_MASK = (1 << 17) - 1;
 const EMPTY_PAGE = new Uint8Array(0);
 
@@ -11276,8 +11269,6 @@ const getCodeInputs = (
     texts: program.plains.values.map((value) => (typeof value === "string" ? value : undefined)),
   };
 };
-
-const getTableCapacity = (mask: number) => (mask + 1) * TABLE_LOAD;
 
 const growTable = (table: StateTable) => {
   const oldHashes = table.hashes;

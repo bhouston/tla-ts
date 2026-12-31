@@ -66,6 +66,8 @@ import type {
   TracedPath,
   Tracer,
 } from "./proof-trace";
+import { getDecisionLabel } from "./proof-steps-helpers";
+export { getDecisionLabel } from "./proof-steps-helpers";
 
 /** The steps that prove what each call of a traced evaluation returns, with the facts they cite. */
 export interface CallSteps {
@@ -497,9 +499,6 @@ const pushRanged = (
         ],
   );
 };
-
-/** The label that the steps of a path give its decision index until writeBranches places it. */
-export const getDecisionLabel = (index: number) => `<0>${index + 1}`;
 
 const stateProgress = (progress: PathProgress, context: StepContext) => {
   const stated = context.stated;

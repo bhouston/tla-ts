@@ -1,5 +1,6 @@
 import ts from "@typescript/typescript6";
 import { getWritten, getWrittenRoots } from "./frame";
+import { isStartingWith } from "./native-moves-helpers";
 
 const COPYING_METHODS = new Set(["concat", "filter", "map", "slice", "toReversed", "toSorted"]);
 const COLLECTIONS = new Set(["Map", "Set"]);
@@ -66,9 +67,6 @@ const isStep = (node: ts.Expression | undefined, value: number): boolean =>
   (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken
     ? isStep(node.operand, -value)
     : ts.isNumericLiteral(node) && Number(node.text) === value);
-
-const isStartingWith = (path: readonly string[], prefix: readonly string[]) =>
-  prefix.every((step, index) => path[index] === step);
 
 const isNameOnly = (node: ts.Identifier) => {
   const parent = node.parent;

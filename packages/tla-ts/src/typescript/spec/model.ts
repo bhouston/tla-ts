@@ -98,6 +98,7 @@ import { getHostSystem, type ProgramSystem } from "../system";
 import { getModuleId, getModuleKeys } from "./module-order";
 import { getUnitsOf, isTlaString } from "./units";
 import { FREE_TAGS, getDocumentedErrors, getTags } from "./tags";
+import { getSymmetricName, getConstants } from "./model-helpers";
 
 export interface LimitedClasses {
   stop: string;
@@ -592,8 +593,6 @@ const printExpression = (expression: Expression) =>
     location: expression.location,
   }).replace(/^X ==\s*/, "");
 
-const getSymmetricName = (set: number, index: number) => `TsSymmetric${set + 1}v${index + 1}`;
-
 const getSymmetricDefinitions = (symmetric: string[][], includeViewSym = false) => {
   const entries = symmetric.flatMap((values, set) =>
     values.map((value, index) => ({
@@ -699,9 +698,6 @@ const MODEL_BLOCKS = parseStaticBlocks(MODEL_DEFINITIONS);
 const LOWERED_BLOCKS = parseStaticBlocks(LOWERED_DEFINITIONS);
 
 const VALUE_CONSTANTS = ["TsNull", "TsUndefined"];
-
-const getConstants = (names: readonly string[]) =>
-  names.length === 0 ? [] : [`CONSTANTS ${names.join(", ")}`];
 
 const getReachedNames = (
   sections: readonly (readonly StaticBlock[])[],

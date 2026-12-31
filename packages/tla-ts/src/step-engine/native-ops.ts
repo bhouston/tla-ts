@@ -158,6 +158,7 @@ import {
   type NKey,
 } from "./native-values";
 import { createTypedArrays, NBuffer } from "./typed-arrays";
+import { clipTime, isNativeShift } from "./native-ops-helpers";
 
 type Result = NativeValue | typeof ABRUPT;
 
@@ -337,7 +338,6 @@ const COLLECTIONS = new Map([
 ]);
 
 const MS_PER_MINUTE = 60_000;
-const MAX_TIME = 8.64e15;
 
 const DATE_FIELDS = new Map<string, (date: Date) => number>([
   ["Date", (date) => date.getUTCDate()],
@@ -349,9 +349,6 @@ const DATE_FIELDS = new Map<string, (date: Date) => number>([
   ["Month", (date) => date.getUTCMonth()],
   ["Seconds", (date) => date.getUTCSeconds()],
 ]);
-
-const clipTime = (time: number) =>
-  Number.isFinite(time) && Math.abs(time) <= MAX_TIME ? Math.trunc(time) + 0 : Number.NaN;
 
 const ARRAY_ITERATOR_NEXT = createTuple(["ArrayIterator", "next"]);
 const MAP_ITERATOR_NEXT = createTuple(["MapIterator", "next"]);
@@ -485,7 +482,6 @@ const MAX_DATA_BLOCK_BYTES = 67_108_864;
 const MOST_ZEROED_BYTES = 65_536;
 const MOST_NATIVE_FACTOR_BITS = 2 ** 29 - 64;
 const MOST_NATIVE_POWER_BITS = 15 * MOST_NATIVE_LIMBS;
-const MOST_NATIVE_SHIFT = 1_000_000n;
 const DATA_BLOCK_PAGE_SIZE = 256;
 const MOST_POOL_BYTES = 2_147_483_647;
 const SYNC_LOOP = createRecord([
@@ -529,9 +525,6 @@ const bigIntToTla = (value: bigint) =>
   registers.constants.makeTyped(["bigint", rawBigIntToTla(value)]);
 
 const isLargeFactor = (value: bigint) => BigInt.asIntN(MOST_NATIVE_FACTOR_BITS, value) !== value;
-
-const isNativeShift = (amount: bigint) =>
-  amount >= -MOST_NATIVE_SHIFT && amount <= MOST_NATIVE_SHIFT;
 
 const applyBigInt = (left: bigint, operator: Value, right: bigint): Value | typeof NONE => {
   switch (operator) {

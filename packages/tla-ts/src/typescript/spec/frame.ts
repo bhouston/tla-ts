@@ -152,6 +152,7 @@ const {
 
 import { collectTypeChecks } from "./type-checks";
 import { getExportLines, SKIPPED_EXPORT, type ExportCounts } from "./export-lines";
+import { hasId, getStoredDepth, getLowestRung, junction, isTlcInteger } from "./frame-helpers";
 export { getExportLines, SKIPPED_EXPORT, type ExportCounts };
 
 export interface StateVariable {
@@ -513,19 +514,6 @@ interface DomainRow extends StoredDepths {
   openEnd: number;
 }
 
-const hasId = (ids: Int32Array, start: number, end: number, id: number) => {
-  let low = start;
-  let high = end - 1;
-  while (low <= high) {
-    const middle = (low + high) >> 1;
-    const found = ids[middle];
-    if (found === id) return true;
-    if (found < id) low = middle + 1;
-    else high = middle - 1;
-  }
-  return false;
-};
-
 interface DomainRowNode {
   rows: readonly DomainRow[];
   next: Map<ts.Type, Map<ts.Type, DomainRowNode>> | undefined;
@@ -696,9 +684,6 @@ const NO_ROWS: readonly DomainRow[] = [];
 
 const NO_EFFECTS: readonly DomainEffect[] = [];
 
-const getStoredDepth = (depth: number, base: number) =>
-  Number.isFinite(depth) ? depth - base : undefined;
-
 const getUniform = (found: Domain | Infinite) => RUNGS.map(() => found);
 
 const getRungMask = (mask: number, isIncluded: (index: number) => boolean) => {
@@ -708,8 +693,6 @@ const getRungMask = (mask: number, isIncluded: (index: number) => boolean) => {
   }
   return included;
 };
-
-const getLowestRung = (mask: number) => 31 - Math.clz32(mask & -mask);
 
 const mapRungs = <Result>(
   mask: number,
@@ -926,11 +909,6 @@ const isInertValue = (argument: ts.Expression): boolean =>
         !isComputedPropertyName(property.name) &&
         isInertValue(property.initializer),
     ));
-
-const junction = (bullet: string, items: readonly string[]) =>
-  items.length === 1 ? items[0] : items.map((item) => `\n  ${bullet} ${item}`).join("");
-
-const isTlcInteger = (value: number) => Number.isInteger(value) && Math.abs(value) < 2 ** 31;
 
 const isNumericKey = (key: string) => /^(?:0|-?[1-9]\d*)$/.test(key) && isTlcInteger(Number(key));
 

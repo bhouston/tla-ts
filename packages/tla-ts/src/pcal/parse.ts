@@ -428,21 +428,22 @@ export const parsePcalAlgorithm = (
 
   const getIf = (depth: number): PcalLabelIf => {
     mustGobbleThis(depth === 0 ? "if" : "elsif");
+    const { column: col, line } = lastToken;
+    if (isCSyntax) gobbleThis("(");
+    const test = getExpr();
     const result: PcalLabelIf = {
       ...createPcalBase(),
       kind: "LabelIf",
-      col: lastToken.column,
-      line: lastToken.line,
-      test: createPcalExpr(),
+      col,
+      line,
+      test,
       unlabThen: [],
       labThen: [],
       unlabElse: [],
       labElse: [],
     };
-    if (isCSyntax) gobbleThis("(");
-    result.test = getExpr();
     if (isCSyntax) gobbleThis(")");
-    if (result.test.tokens.length === 0) throw createParsingError("Empty if test at ");
+    if (test.tokens.length === 0) throw createParsingError("Empty if test at ");
     if (!isCSyntax) gobbleThis("then");
     result.unlabThen = isCSyntax ? getCStmt() : getStmtSeq();
     const next = peekAtAlgToken(1);

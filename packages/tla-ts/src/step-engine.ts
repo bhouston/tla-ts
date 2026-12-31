@@ -79,6 +79,7 @@ import {
   toTla,
   unitsToString,
 } from "./step-engine/native-values";
+import { isStepKind } from "./step-engine-helpers";
 
 export const IS_STEP_ENGINE_ON = STEP_ENGINE_MODE !== "off";
 
@@ -387,7 +388,7 @@ const convert = (
   return converted;
 };
 
-type StepKind = "CheckStepOf" | "FaultStepOf" | "SettledStepOf";
+export type StepKind = "CheckStepOf" | "FaultStepOf" | "SettledStepOf";
 
 interface ConvertedStep {
   kind: StepKind;
@@ -397,9 +398,6 @@ interface ConvertedStep {
 }
 
 const CONVERTED_STEP = /^(Check\d+)(CheckStepOf|FaultStepOf|SettledStepOf)(Convert\d+)$/;
-
-const isStepKind = (kind: string): kind is StepKind =>
-  kind === "CheckStepOf" || kind === "FaultStepOf" || kind === "SettledStepOf";
 
 const reportThrow = (context: Context, binding: Value, thrown: Value) => {
   const noteText = context.environment.definitions.get("NoteText@ProgramCode");

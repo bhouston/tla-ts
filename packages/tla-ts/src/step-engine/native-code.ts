@@ -108,6 +108,14 @@ import {
   unitsToString,
   type NativeValue,
 } from "./native-values";
+import {
+  isPureSlotJs,
+  withState,
+  applyNumericBinary,
+  isCrossPrefixCacheableKey,
+  hashStrMix,
+} from "./native-code-helpers";
+export { withState } from "./native-code-helpers";
 
 export type Rep = "n" | "raw" | "units" | "names" | "state" | "result" | "record" | "iterated";
 
@@ -1019,21 +1027,6 @@ export const convert = (unit: Unit, code: Code, rep: Rep): string => {
   }
   throw new TlaStepEngineFallback(`a ${code.rep} where a ${rep} is`);
 };
-
-const isPureSlotJs = (code: string): boolean => {
-  if (code === "H.S") return true;
-  if (code.length < 2 || code.charCodeAt(0) !== 108) {
-    return false;
-  }
-  for (let index = 1; index < code.length; index++) {
-    const unit = code.charCodeAt(index);
-    if (unit < 48 || unit > 57) return false;
-  }
-  return true;
-};
-
-export const withState = (state: string, expression: string) =>
-  state === "H.S" ? expression : `(${state},${expression})`;
 
 const isHeapEqual = (value: Value) =>
   getField(getField(value, FIELDS.objs), FIELDS.size) === registers.nativeHeap.objectSize &&
@@ -4051,33 +4044,6 @@ const fastUpdateLocal = (
     }
   }
   return port(isIncrement, isPostfix, reference);
-};
-
-const applyNumericBinary = (left: number, operator: string, right: number): number => {
-  switch (operator) {
-    case "+":
-      return left + right;
-    case "-":
-      return left - right;
-    case "*":
-      return left * right;
-    case "/":
-      return left / right;
-    case "%":
-      return left % right;
-    case "<<":
-      return left << right;
-    case ">>":
-      return left >> right;
-    case ">>>":
-      return left >>> right;
-    case "&":
-      return left & right;
-    case "^":
-      return left ^ right;
-    default:
-      return left | right;
-  }
 };
 
 const fastCompoundLocal = (
@@ -10149,15 +10115,6 @@ const ensureContentShadowCapacity = (needed: number) => {
   const next = new Int32Array(nextLen);
   next.set(contentShadowEpoch);
   contentShadowEpoch = next;
-};
-
-const isCrossPrefixCacheableKey = (key: string): boolean => !key.startsWith("Program");
-
-const hashStrMix = (s: string, h: number): number => {
-  for (let i = 0; i < s.length; i++) {
-    h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  }
-  return h;
 };
 
 const ensureTextHash = (sc: StoredCompilerState, textId: number): void => {

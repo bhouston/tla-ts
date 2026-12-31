@@ -1,4 +1,24 @@
 import { advancePermutation, countOrbitPermutations, getOrbits } from "./permutation";
+import {
+  invertBits,
+  shiftRight,
+  writeVarint,
+  getNextSelection,
+  getBits,
+  MASK_BITS,
+  mixHash,
+  isKeyClash,
+  ATOM_BASE,
+} from "./typed-tier-runtime-helpers";
+export {
+  writeVarint,
+  getNextSelection,
+  getBits,
+  MASK_BITS,
+  mixHash,
+  isKeyClash,
+  ATOM_BASE,
+} from "./typed-tier-runtime-helpers";
 
 export type Plain = number | boolean | Plain[];
 
@@ -211,13 +231,10 @@ interface AtomTexts {
   texts: (string | undefined)[];
   ids: Map<string | undefined, number>;
 }
-
-export const ATOM_BASE = 2 ** 32;
 export const MAXIMUM_SUBSET_BASE = 20;
 export const MAXIMUM_SELECTION_BITS = 30;
 export const MAXIMUM_MOVES_PER_ELEMENT = 8;
 const MAXIMUM_LISTED_VALUES = 1 << 20;
-export const MASK_BITS = 31;
 export const MAXIMUM_INTEGER = 2147483647;
 export const MINIMUM_INTEGER = -2147483648;
 export const MAXIMUM_ARRAY_LENGTH = 2 ** 27;
@@ -278,9 +295,6 @@ export const configureTypedTierRuntime = (hooks: {
 
 export const getMaximumListedValues = () =>
   Math.min(MAXIMUM_LISTED_VALUES, activeGetMaximumSetSize());
-
-const invertBits = (value: number) => ~value & (0x7fffffff >> (Math.clz32(value) - 1));
-const shiftRight = (value: number, shift: number) => (value >>> shift) | 0;
 
 export const countBits = (mask: number) => {
   let x = mask - ((mask >>> 1) & 0x55555555);
@@ -979,9 +993,6 @@ export const isSame = (left: Plain, right: Plain): boolean => {
   return true;
 };
 
-export const isKeyClash = (left: number[], right: number[]) =>
-  left.length === right.length && left.length > 0 && left[0] >= ATOM_BASE !== right[0] >= ATOM_BASE;
-
 export const getSubSeqLength = (target: Plain[], start: number, end: number) => {
   if (start > end) return 0;
   if (start < 1 || start > target.length || end > target.length) throw DEOPT;
@@ -1015,26 +1026,6 @@ export const addPage = (arena: Arena) => {
   arena.words = new Int32Array(page.buffer);
   arena.start = 0;
   arena.size = length;
-};
-
-export const writeVarint = (data: Uint8Array, offset: number, value: number) => {
-  let zigzag = ((value << 1) ^ (value >> 31)) >>> 0;
-  let cursor = offset;
-  data[cursor++] = 128 | (zigzag & 127);
-  zigzag >>>= 7;
-  while (zigzag >= 128) {
-    data[cursor++] = 128 | (zigzag & 127);
-    zigzag >>>= 7;
-  }
-  data[cursor++] = zigzag;
-  return cursor;
-};
-
-export const getNextSelection = (selection: number, all: number) => {
-  const rest = ~selection & all;
-  const lowest = rest & -rest;
-  const ripple = rest + lowest;
-  return ~((((ripple ^ rest) >>> 2) / lowest) | ripple) & all;
 };
 
 export const getSelections = (count: number) => {
@@ -1071,14 +1062,6 @@ export const getSubsetMask = (bits: number[], selection: number) => {
   return subset;
 };
 
-export const getBits = (mask: number) => {
-  const bits: number[] = [];
-  for (let bit = 0; bit < MASK_BITS; bit++) {
-    if ((mask & (1 << bit)) !== 0) bits.push(bit);
-  }
-  return bits;
-};
-
 export const advanceOdometer = (positions: Int32Array, base: number) => {
   for (let index = positions.length - 1; index >= 0; index--) {
     positions[index]++;
@@ -1086,12 +1069,6 @@ export const advanceOdometer = (positions: Int32Array, base: number) => {
     positions[index] = 0;
   }
   return false;
-};
-
-export const mixHash = (hash: number) => {
-  const mixed = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
-  const remixed = Math.imul(mixed ^ (mixed >>> 13), 0xc2b2ae35);
-  return remixed ^ (remixed >>> 16);
 };
 
 export const hashWords = (words: Int32Array, start: number, end: number, hash: Int32Array) => {

@@ -60,6 +60,7 @@ import type { LimitedInstance } from "../typescript/spec/instances";
 import type { ServiceVariables } from "../typescript/spec/linearize";
 import type { LimitedClasses } from "../typescript/spec/model";
 import type { RethrowLocations } from "../typescript/spec/resolve";
+import { getGithubData, isOneColumn } from "./typescript-helpers";
 
 interface NodeWarning {
   message: string;
@@ -170,9 +171,6 @@ const VIOLATION =
   /^\[ ?function \|-> "((?:[^"\\]|\\.)*)", arguments \|-> (.*), at \|-> "((?:[^"\\]|\\.)*):(\d+)" ?\]$/;
 
 const QUOTED = /^"((?:[^"\\]|\\.)*)"$/;
-
-const getGithubData = (text: string) =>
-  text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
 
 const getGithubProperty = (text: string) =>
   getGithubData(text).replaceAll(":", "%3A").replaceAll(",", "%2C");
@@ -1245,10 +1243,6 @@ const compileJsTlaEntry = async (
     importedLines,
   };
 };
-
-// Node's amaro widens a tab to the next multiple of 4 columns and counts these characters as one column.
-const isOneColumn = (unit: number) =>
-  (unit >= 0x20 && unit < 0x7f) || (unit >= 0xa0 && unit < 0x250 && unit !== 0xad);
 
 const getExpanded = (line: string) => {
   let expanded = "";

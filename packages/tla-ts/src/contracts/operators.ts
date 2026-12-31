@@ -14,9 +14,10 @@ export type Element<Values> = Values extends Set<infer Value> ? Value : never;
 export interface Mapping<in out Key, out Value> {
   readonly [mapping]: (key: Key) => readonly [Key, Value];
 }
-export type Function<Key, Value> = [Key] extends [string | number]
+type MappingFunction<Key, Value> = [Key] extends [string | number]
   ? Mapping<Key, Value> & { readonly [Name in Key]: Value }
   : Mapping<Key, Value>;
+export type { MappingFunction as Function };
 export type Exit<Result> =
   | { readonly ok: true; readonly value: Result }
   | { readonly ok: false; readonly error: unknown };
@@ -217,8 +218,10 @@ export const Tuple: <const Sets extends readonly Set<unknown>[]>(
 /** `Seq(S)` */
 export const Seq: <Value>(values: Set<Value>) => Set<readonly Value[]> =
   /* @__PURE__ */ Object.create(null);
-const functions: <Key, Value>(domain: Set<Key>, range: Set<Value>) => Set<Function<Key, Value>> =
-  /* @__PURE__ */ Object.create(null);
+const functions: <Key, Value>(
+  domain: Set<Key>,
+  range: Set<Value>,
+) => Set<MappingFunction<Key, Value>> = /* @__PURE__ */ Object.create(null);
 export const SUBSET: <Value>(values: Set<Value>) => Set<Set<Value>> =
   /* @__PURE__ */ Object.create(null);
 export const UNION: <Value>(sets: Set<Set<Value>>) => Set<Value> =
@@ -256,7 +259,7 @@ export const IsFiniteSet: (values: Set<unknown>) => boolean = /* @__PURE__ */ Ob
 export const mapsTo: <Key, Value>(
   domain: Set<Key>,
   getValue: (key: Key) => Value,
-) => Function<Key, Value> = /* @__PURE__ */ Object.create(null);
+) => MappingFunction<Key, Value> = /* @__PURE__ */ Object.create(null);
 /** `f[x]`, for a key that isn't a string or a number. */
 export const apply: <Key, Value>(mapping: Mapping<Key, Value>, key: NoInfer<Key>) => Value =
   /* @__PURE__ */ Object.create(null);
@@ -266,7 +269,7 @@ export const except: {
     mapping: Mapping<Key, Value>,
     key: NoInfer<Key>,
     value: NoInfer<Value>,
-  ): Function<Key, Value>;
+  ): MappingFunction<Key, Value>;
   <Value>(values: readonly Value[], index: number, value: NoInfer<Value>): readonly Value[];
 } = /* @__PURE__ */ Object.create(null);
 /** `SubSeq(s, m, n)`, which counts from 1. */

@@ -68,6 +68,18 @@ import {
   type Value,
   valuesEqual,
 } from "./values";
+import {
+  isCompositeType,
+  isPrimitiveType,
+  isStringCharacter,
+  getPlainInt,
+  INT_LIMIT,
+  PLAIN_BAIL,
+  isPlainFactor,
+  getBitLength,
+  isBelowIndexLimit,
+  isSurrogatePair,
+} from "./js-tla-native-helpers";
 
 type CallReplaced = (name: string, args: Value[], context: Context | undefined) => Value;
 
@@ -103,8 +115,6 @@ const createShapes = (): Shapes => ({
   completion: createShape(["type", "value", "target"]),
   descriptor: createShape(["value", "writable", "get", "set", "enumerable", "configurable"]),
 });
-
-const INT_LIMIT = 1073741824;
 
 const createNumber = (shapes: Shapes, number: Value) => shapes.value(["number", number]);
 const createInt = (shapes: Shapes, int: number) =>
@@ -199,16 +209,6 @@ const getFastInt = (nc: NativeConstants, int: number): Value | undefined => {
     ? nc.shapes.value(["number", nc.shapes.number(["int", int < 0, int, nc.emptyTupleVal, 0])])
     : undefined;
 };
-
-const isCompositeType = (type: string) =>
-  type === "lobject" || type === "larray" || type === "lset" || type === "lmap";
-
-const isPrimitiveType = (type: string) =>
-  type === "string" ||
-  type === "number" ||
-  type === "boolean" ||
-  type === "undefined" ||
-  type === "null";
 
 const getProperty = (constants: NativeConstants, object: Value, key: Value) => {
   const values = getField(object, FIELDS.vals);
@@ -310,9 +310,6 @@ const createDefine =
     evaluateUnary: undefined,
     evaluateBinary: undefined,
   });
-
-const isStringCharacter = (code: number) =>
-  (code >= 32 && code <= 126) || code === 9 || code === 10 || code === 12 || code === 13;
 
 const getQualifiedAnswer = (
   expression: Expression,
@@ -779,12 +776,6 @@ const createJsTlaProgramOperators = (
     }),
   ];
 };
-
-const PLAIN_BAIL = -INT_LIMIT;
-
-const getPlainInt = (int: number) => (-INT_LIMIT < int && int < INT_LIMIT ? int : PLAIN_BAIL);
-
-const isPlainFactor = (int: number) => -32768 < int && int < 32768;
 
 const createPlainOperators = (callReplaced: CallReplaced): Builtin[] => {
   const define = (name: string, compute: (left: number, right: number) => number): Builtin => {
@@ -1462,9 +1453,6 @@ const getMantissa = (limbs: Value[]) => {
   return total;
 };
 
-const getBitLength = (integer: number) =>
-  integer < 2 ** 32 ? 32 - Math.clz32(integer) : 64 - Math.clz32(Math.floor(integer / 2 ** 32));
-
 interface Finite {
   isNegative: boolean;
   mantissa: number;
@@ -1831,13 +1819,6 @@ const isLazyFunction = (value: Value) => typeof value === "object" && value.kind
 
 const HEAP_PAGE_SIZE = 256;
 const NAMED_BUCKET = -1;
-const INDEX_LIMIT = [52, 50, 57, 52, 57, 54, 55, 50, 57, 53];
-
-const isBelowIndexLimit = (units: number[]) => {
-  if (units.length !== INDEX_LIMIT.length) return units.length < INDEX_LIMIT.length;
-  const index = units.findIndex((unit, position) => unit !== INDEX_LIMIT[position]);
-  return index !== -1 && units[index] < INDEX_LIMIT[index];
-};
 
 const isIntegers = (values: Value[]): values is number[] =>
   values.every((value) => typeof value === "number");
@@ -3190,9 +3171,6 @@ const createEsRuntimeOperators = (
     }),
   ];
 };
-
-const isSurrogatePair = (lead: number, trail: number) =>
-  lead >= 0xd800 && lead <= 0xdbff && trail >= 0xdc00 && trail <= 0xdfff;
 
 const getRegExpInput = (args: Value[]) => {
   const input = getValue(args[0]);
