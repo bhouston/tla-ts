@@ -11,6 +11,7 @@
     "lint": "vp run @tla-ts/lint-plugin#build && vp lint",
     "lint:changed": "vp run @tla-ts/lint-plugin#build && bun packages/lint-plugin/scripts/lint-changed.ts",
     "check": "vp run @tla-ts/lint-plugin#build && vp check --quiet",
+    "verify": "vsc",
     "typecheck": "pnpm --filter tla --filter @tla-ts/website --filter @tla-ts/conformance --filter @tla-ts/lint-plugin typecheck",
     "changeset": "nr build && changeset",
     "version": "changeset version",
@@ -22,6 +23,8 @@
     "@changesets/cli": "^2.30.0",
     "@shadcn/lint": "^0.2.5",
     "@tla-ts/lint-plugin": "workspace:*",
+    "@verifyscript/core": "0.0.24",
+    "verifyscript": "0.0.24",
     "vite-plus": "1.11.0"
   },
   "packageManager": "pnpm@10.12.1",
