@@ -7,6 +7,11 @@ const CONSTANTS = Int32Array.from({ length: 64 }, (_value, index) =>
 const TEXT_ENCODER = new TextEncoder();
 const BYTE_HEX: string[] = Array.from({ length: 256 }, (_v, i) => i.toString(16).padStart(2, "0"));
 
+/**
+ * @requires (Number.isInteger(value) && -2147483648 <= value && value <= 2147483647) && Number.isInteger(count) && 1 <= count && count <= 31
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures low: ((result >>> count) & 1) === (value & 1)
+ */
 const rotate = (value: number, count: number) => (value << count) | (value >>> (32 - count));
 
 let scratchBytes = new Uint8Array(4096);

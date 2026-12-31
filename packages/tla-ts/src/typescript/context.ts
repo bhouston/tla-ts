@@ -1,5 +1,9 @@
 import ts from "@typescript/typescript6";
 
+/**
+ * @ensures plain: implies(fileName === "a.js" || fileName === "a.mjs" || fileName === "a.cjs", result)
+ * @ensures typescript: implies(fileName.endsWith(".ts"), !result)
+ */
 export const isJavaScriptFile = (fileName: string) => /\.[cm]?js$/.test(fileName);
 
 export const getModifier = (node: ts.Node, kind: ts.SyntaxKind) => {

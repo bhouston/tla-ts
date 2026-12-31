@@ -280,9 +280,19 @@ const serializeValue = (value: Value, options: SerializerOptions) => {
 const createCutShortError = (source: string) =>
   new TlaCorruptTraceError(`The ${source} is cut short.`);
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(position) && 0 <= position && position <= 1073741824) && position + 1 < bytes.length
+ * @ensures value: result === bytes[position] + 256 * bytes[position + 1]
+ */
 const readUShort = (bytes: Uint8Array, position: number) =>
   bytes[position] | (bytes[position + 1] << 8);
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(position) && 0 <= position && position <= 1073741824) && position <= 1000000000 && position + 3 < bytes.length
+ * @ensures range: (Number.isInteger(result) && 0 <= result && result <= 4294967295)
+ */
 const readUInt = (bytes: Uint8Array, position: number) =>
   (readUShort(bytes, position) | (readUShort(bytes, position + 2) << 16)) >>> 0;
 

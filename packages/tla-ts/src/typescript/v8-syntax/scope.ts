@@ -2,7 +2,7 @@
 // V8's scopes (src/ast/scopes.cc), as far as its parser's early errors read them: the names that each
 // scope declares, its declarations in order, its strictness, and its class's private names.
 
-export const FUNCTION_KIND = {
+export const FUNCTION_KIND = Object.freeze({
   NormalFunction: 0,
   Module: 1,
   ModuleWithTopLevelAwait: 2,
@@ -31,22 +31,45 @@ export const FUNCTION_KIND = {
   ClassMembersInitializerFunctionPrecededByStatic: 25,
   ClassStaticInitializerFunction: 26,
   ClassStaticInitializerFunctionPrecededByMember: 27,
-} as const;
+} as const);
 
+/**
+ * @ensures inside: result === (low <= kind && kind <= high)
+ */
 const isKindInRange = (kind: number, low: number, high: number) => kind >= low && kind <= high;
 
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.ArrowFunction || kind === FUNCTION_KIND.AsyncArrowFunction)
+ */
 const isArrowFunction = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.ArrowFunction, FUNCTION_KIND.AsyncArrowFunction);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.Module || kind === FUNCTION_KIND.ModuleWithTopLevelAwait)
+ */
 export const isModuleKind = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.Module, FUNCTION_KIND.ModuleWithTopLevelAwait);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.AsyncConciseGeneratorMethod || kind === FUNCTION_KIND.StaticAsyncConciseGeneratorMethod || kind === FUNCTION_KIND.AsyncGeneratorFunction || kind === FUNCTION_KIND.GeneratorFunction || kind === FUNCTION_KIND.ConciseGeneratorMethod || kind === FUNCTION_KIND.StaticConciseGeneratorMethod)
+ */
 export const isGeneratorFunction = (kind: number) =>
   isKindInRange(
     kind,
     FUNCTION_KIND.AsyncConciseGeneratorMethod,
     FUNCTION_KIND.StaticConciseGeneratorMethod,
   );
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.AsyncArrowFunction || kind === FUNCTION_KIND.AsyncFunction || kind === FUNCTION_KIND.AsyncConciseMethod || kind === FUNCTION_KIND.StaticAsyncConciseMethod || kind === FUNCTION_KIND.AsyncConciseGeneratorMethod || kind === FUNCTION_KIND.StaticAsyncConciseGeneratorMethod || kind === FUNCTION_KIND.AsyncGeneratorFunction)
+ */
 export const isAsyncFunction = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.AsyncArrowFunction, FUNCTION_KIND.AsyncGeneratorFunction);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.AsyncConciseMethod || kind === FUNCTION_KIND.StaticAsyncConciseMethod || kind === FUNCTION_KIND.AsyncConciseGeneratorMethod || kind === FUNCTION_KIND.StaticAsyncConciseGeneratorMethod || kind === FUNCTION_KIND.ConciseGeneratorMethod || kind === FUNCTION_KIND.StaticConciseGeneratorMethod || kind === FUNCTION_KIND.ConciseMethod || kind === FUNCTION_KIND.StaticConciseMethod || kind === FUNCTION_KIND.ClassMembersInitializerFunction || kind === FUNCTION_KIND.ClassMembersInitializerFunctionPrecededByStatic || kind === FUNCTION_KIND.ClassStaticInitializerFunction || kind === FUNCTION_KIND.ClassStaticInitializerFunctionPrecededByMember)
+ */
 export const isConciseMethod = (kind: number) =>
   isKindInRange(
     kind,
@@ -58,16 +81,40 @@ export const isConciseMethod = (kind: number) =>
     FUNCTION_KIND.ConciseGeneratorMethod,
     FUNCTION_KIND.ClassStaticInitializerFunctionPrecededByMember,
   );
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.GetterFunction || kind === FUNCTION_KIND.StaticGetterFunction)
+ */
 export const isGetterFunction = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.GetterFunction, FUNCTION_KIND.StaticGetterFunction);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.SetterFunction || kind === FUNCTION_KIND.StaticSetterFunction)
+ */
 export const isSetterFunction = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.SetterFunction, FUNCTION_KIND.StaticSetterFunction);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.GetterFunction || kind === FUNCTION_KIND.StaticGetterFunction || kind === FUNCTION_KIND.SetterFunction || kind === FUNCTION_KIND.StaticSetterFunction)
+ */
 export const isAccessorFunction = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.GetterFunction, FUNCTION_KIND.StaticSetterFunction);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.DefaultDerivedConstructor || kind === FUNCTION_KIND.DerivedConstructor)
+ */
 export const isDerivedConstructor = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.DefaultDerivedConstructor, FUNCTION_KIND.DerivedConstructor);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.BaseConstructor || kind === FUNCTION_KIND.DefaultBaseConstructor || kind === FUNCTION_KIND.DefaultDerivedConstructor || kind === FUNCTION_KIND.DerivedConstructor)
+ */
 export const isClassConstructor = (kind: number) =>
   isKindInRange(kind, FUNCTION_KIND.BaseConstructor, FUNCTION_KIND.DerivedConstructor);
+/**
+ * @requires Number.isInteger(kind)
+ * @ensures kinds: result === (kind === FUNCTION_KIND.ClassMembersInitializerFunction || kind === FUNCTION_KIND.ClassMembersInitializerFunctionPrecededByStatic || kind === FUNCTION_KIND.ClassStaticInitializerFunction || kind === FUNCTION_KIND.ClassStaticInitializerFunctionPrecededByMember)
+ */
 export const isClassInitializerFunction = (kind: number) =>
   isKindInRange(
     kind,
@@ -75,7 +122,7 @@ export const isClassInitializerFunction = (kind: number) =>
     FUNCTION_KIND.ClassStaticInitializerFunctionPrecededByMember,
   );
 
-export const VARIABLE_MODE = {
+export const VARIABLE_MODE = Object.freeze({
   Let: 0,
   Const: 1,
   Using: 2,
@@ -85,9 +132,17 @@ export const VARIABLE_MODE = {
   PrivateSetterOnly: 6,
   PrivateGetterOnly: 7,
   PrivateGetterAndSetter: 8,
-} as const;
+} as const);
 
+/**
+ * @requires Number.isInteger(mode) && mode >= 0
+ * @ensures modes: result === (mode === VARIABLE_MODE.Let || mode === VARIABLE_MODE.Const || mode === VARIABLE_MODE.Using || mode === VARIABLE_MODE.AwaitUsing)
+ */
 export const isLexicalVariableMode = (mode: number) => mode <= VARIABLE_MODE.AwaitUsing;
+/**
+ * @requires Number.isInteger(mode)
+ * @ensures modes: result === (mode === VARIABLE_MODE.Const || mode === VARIABLE_MODE.Using || mode === VARIABLE_MODE.AwaitUsing)
+ */
 export const isImmutableLexicalVariableMode = (mode: number) =>
   mode >= VARIABLE_MODE.Const && mode <= VARIABLE_MODE.AwaitUsing;
 
@@ -238,6 +293,11 @@ export const findVariableDeclaredIn = (scope: Scope, other: Scope, modeLimit: nu
     return variable !== undefined && variable.mode <= modeLimit;
   });
 
+/**
+ * @ensures different: implies(first === second, !result)
+ * @ensures kinds: implies(result, first + second === VARIABLE_MODE.PrivateGetterOnly + VARIABLE_MODE.PrivateSetterOnly)
+ * @ensures getter: implies(first === VARIABLE_MODE.PrivateGetterOnly, result === (second === VARIABLE_MODE.PrivateSetterOnly))
+ */
 const isComplementaryAccessorPair = (first: number, second: number) =>
   (first === VARIABLE_MODE.PrivateGetterOnly && second === VARIABLE_MODE.PrivateSetterOnly) ||
   (first === VARIABLE_MODE.PrivateSetterOnly && second === VARIABLE_MODE.PrivateGetterOnly);

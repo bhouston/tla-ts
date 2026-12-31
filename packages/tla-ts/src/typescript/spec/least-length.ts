@@ -52,8 +52,17 @@ const getReplacedLength = (store: CodeStore, node: CodeNode) => {
     : undefined;
 };
 
+/**
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647) && (Number.isInteger(value) && -2147483648 <= value && value <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures same: implies(hash === value, result === 0)
+ */
 const mix = (hash: number, value: number) => Math.imul(hash ^ value, 0x01000193);
 
+/**
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647) && (Number.isInteger(kind) && -2147483648 <= kind && kind <= 2147483647) && (Number.isInteger(name) && -2147483648 <= name && name <= 2147483647) && (Number.isInteger(count) && -2147483648 <= count && count <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 const mixNode = (hash: number, kind: number, name: number, count: number) =>
   mix(mix(mix(hash, kind), name), count);
 

@@ -331,13 +331,28 @@ export const createLazyArrayProxy = <T>(length: number, materialize: (index: num
   return proxy;
 };
 
+/**
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 export const hashDefName = (name: string): number => {
   const len = name.length;
   let h = (2166136261 ^ len) | 0;
   if (len <= 16) {
+    /**
+     * @invariant Number.isInteger(i) && 0 <= i && i <= len && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+     * @decreases len - i
+     */
     for (let i = 0; i < len; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619);
   } else {
+    /**
+     * @invariant Number.isInteger(i) && 0 <= i && i <= 8 && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+     * @decreases 8 - i
+     */
     for (let i = 0; i < 8; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619);
+    /**
+     * @invariant Number.isInteger(i) && len - 8 <= i && i <= len && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+     * @decreases len - i
+     */
     for (let i = len - 8; i < len; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619);
   }
   return h;

@@ -134,6 +134,9 @@ const LOCALE_SERVICES = [
   "Segmenter",
 ].filter((service) => service in Intl);
 
+/**
+ * @ensures word: result === (isTrue ? "TRUE" : "FALSE")
+ */
 const getBoolean = (isTrue: boolean) => (isTrue ? "TRUE" : "FALSE");
 
 const isConstructor = (value: unknown) => {

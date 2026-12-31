@@ -485,6 +485,11 @@ const createTermIds = (getTermKey: GetTermKey) => {
   };
 };
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(id) && 0 <= id && id <= 1073741824) && bits.every((word) => (Number.isInteger(word) && -2147483648 <= word && word <= 2147483647))
+ * @ensures outside: implies(id >>> 5 >= bits.length, !result)
+ */
 const hasBit = (bits: number[], id: number) => (((bits[id >>> 5] ?? 0) >>> (id & 31)) & 1) === 1;
 
 const setBit = (bits: number[], id: number) => {

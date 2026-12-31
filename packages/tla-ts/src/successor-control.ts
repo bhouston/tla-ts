@@ -9,10 +9,29 @@ const FIRST_WORKER = 7;
 
 const WINDOW_PER_WORKER = 16;
 
+/**
+ * @requires (Number.isInteger(count) && 0 <= count && count <= 1073741824)
+ * @ensures room: result === count * 16
+ */
 export const getWindow = (count: number) => WINDOW_PER_WORKER * count;
 
+/**
+ * @numeric int
+ * @requires 1 <= count && count <= 1000000
+ * @ensures room: result === FIRST_WORKER + count * (2 + WINDOW_PER_WORKER)
+ */
 export const getControlLength = (count: number) => FIRST_WORKER + 2 * count + getWindow(count);
+/**
+ * @numeric int
+ * @requires 0 <= worker && worker <= 1000000
+ * @ensures free: result >= FIRST_WORKER && (result - FIRST_WORKER) % 2 === 0
+ */
 export const getStatusWord = (worker: number) => FIRST_WORKER + 2 * worker;
+/**
+ * @numeric int
+ * @requires 0 <= worker && worker <= 1000000
+ * @ensures free: result > FIRST_WORKER && (result - FIRST_WORKER) % 2 === 1
+ */
 export const getClaimWord = (worker: number) => FIRST_WORKER + 2 * worker + 1;
 
 export const WORKER_READY = 1;
@@ -23,6 +42,11 @@ export const notify = (control: Int32Array, word: number) => {
   Atomics.notify(control, word);
 };
 
+/**
+ * @numeric int
+ * @requires 0 <= index && 0 < window && window <= control.length
+ * @ensures inside: control.length - window <= result && result < control.length
+ */
 const getSearchWord = (control: Int32Array, window: number, index: number) =>
   control.length - window + (index % window);
 

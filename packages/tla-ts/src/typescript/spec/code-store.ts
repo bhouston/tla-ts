@@ -25,6 +25,10 @@ const grow = <Items extends Uint8Array | Uint16Array | Int32Array>(
   return grown;
 };
 
+/**
+ * @requires (Number.isInteger(size) && 0 <= size && size <= 1073741824)
+ * @ensures length: result.length === size
+ */
 const createInts = (size: number) => new Int32Array(size);
 
 export interface CodeRows {
@@ -883,6 +887,11 @@ export const apply = (operator: string, args: readonly Operand[]) => {
   return store.addOperands(CODE_KINDS.Apply, INLINE_PLACEMENT, nameId, args);
 };
 
+/**
+ * @numeric int
+ * @ensures length: implies(result, text.length >= 1 && text.length <= 5)
+ * @ensures zero: implies(text.length > 1 && text[0] === "0", !result)
+ */
 export const isCodeUnitText = (text: string) => {
   const len = text.length;
   if (len === 0 || len > 5) return false;
@@ -890,6 +899,10 @@ export const isCodeUnitText = (text: string) => {
   if (c0 === 48) return len === 1;
   if (c0 < 49 || c0 > 57) return false;
   let value = c0 - 48;
+  /**
+   * @invariant Number.isInteger(i) && 1 <= i && i <= len && Number.isInteger(value) && 0 <= value && value <= 99999 && value < (i === 1 ? 10 : i === 2 ? 100 : i === 3 ? 1000 : i === 4 ? 10000 : 100000)
+   * @decreases len - i
+   */
   for (let i = 1; i < len; i++) {
     const c = text.charCodeAt(i);
     if (c < 48 || c > 57) return false;
@@ -1244,6 +1257,17 @@ export const getDefinitionArity = (definition: CodeNode) => store.counts[definit
 const MOST_INDENT = 6;
 const INDENTS = MOST_INDENT + 2;
 
+/**
+ * @numeric int
+ * @requires Number.isInteger(indent) && -1 <= indent && indent <= MOST_INDENT
+ * @requires Number.isInteger(innerIndent) && -1 <= innerIndent && innerIndent <= MOST_INDENT
+ * @requires Number.isInteger(blankIndent) && -1 <= blankIndent && blankIndent <= MOST_INDENT
+ * @ensures range: Number.isInteger(result) && 0 <= result && result < PLACEMENT_COUNT
+ * @ensures indent: Math.floor(result / 128) - 1 === indent
+ * @ensures inner: Math.floor((result % 128) / 16) - 1 === innerIndent
+ * @ensures blank: Math.floor((result % 16) / 2) - 1 === blankIndent
+ * @ensures parentheses: (result % 2 === 1) === isParenthesized
+ */
 export const getPlacementId = (
   indent: number,
   isParenthesized: boolean,
@@ -1251,13 +1275,32 @@ export const getPlacementId = (
   blankIndent: number,
 ) =>
   (((indent + 1) * INDENTS + innerIndent + 1) * INDENTS + blankIndent + 1) * 2 +
-  Number(isParenthesized);
+  (isParenthesized ? 1 : 0);
 
 export const PLACEMENT_COUNT = INDENTS ** 3 * 2;
 
+/**
+ * @requires Number.isInteger(id) && 0 <= id && id < PLACEMENT_COUNT
+ * @ensures range: -1 <= result && result <= MOST_INDENT && Number.isInteger(result)
+ * @ensures exact: result === Math.floor(id / 128) - 1
+ */
 export const getIndent = (id: number) => Math.floor(id / (2 * INDENTS * INDENTS)) - 1;
+/**
+ * @numeric int
+ * @requires Number.isInteger(id) && 0 <= id && id < PLACEMENT_COUNT
+ * @ensures exact: result === Math.floor((id % 128) / 16) - 1
+ */
 export const getInnerIndent = (id: number) => (Math.floor(id / (2 * INDENTS)) % INDENTS) - 1;
+/**
+ * @numeric int
+ * @requires Number.isInteger(id) && 0 <= id && id < PLACEMENT_COUNT
+ * @ensures exact: result === Math.floor((id % 16) / 2) - 1
+ */
 export const getBlankIndent = (id: number) => (Math.floor(id / 2) % INDENTS) - 1;
+/**
+ * @requires Number.isInteger(id) && 0 <= id && id < PLACEMENT_COUNT
+ * @ensures odd: result === ((id & 1) === 1)
+ */
 export const isParenthesizedId = (id: number) => id % 2 === 1;
 
 const place = (
@@ -1310,7 +1353,17 @@ const isWordName = (text: string): boolean => {
   return true;
 };
 
+/**
+ * @numeric int
+ * @ensures none: implies(!result, forall(0, text.length, (at) => text.charCodeAt(at) < 65 || text.charCodeAt(at) > 90))
+ * @ensures first: implies(text.length > 0 && "A" <= text[0] && text[0] <= "Z", result)
+ */
 const hasUpperAscii = (text: string): boolean => {
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= text.length
+   * @invariant forall(0, index, (at) => text.charCodeAt(at) < 65 || text.charCodeAt(at) > 90)
+   * @decreases text.length - index
+   */
   for (let index = 0; index < text.length; index++) {
     const code = text.charCodeAt(index);
     if (code >= 65 && code <= 90) return true;

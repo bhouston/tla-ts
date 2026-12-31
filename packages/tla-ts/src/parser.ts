@@ -416,6 +416,9 @@ const isOperatorExpression = (expression: Expression) =>
       ? INFIX_OPERATORS.has(expression.operator)
       : POSTFIX_OPERATORS.has(expression.operator)));
 
+/**
+ * @ensures junctions: result === ["/\\", "\\/"].includes(text)
+ */
 const isJunction = (text: string) => text === "/\\" || text === "\\/";
 
 const isBullet = (token: Token) =>

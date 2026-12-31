@@ -6,9 +6,15 @@ import type { PcalNode } from "./pcal/ast";
 import { isError, isErrorNamed } from "./realm-checks";
 import type { Value } from "./values";
 
+/**
+ * @ensures names: result.includes(throwableClass)
+ */
 const getUnexpectedThrowable = (throwableClass: string) =>
   `TLC threw an unexpected exception.\nThis was probably caused by an error in the spec or model.\nSee the User Output or TLC Console for clues to what happened.\nThe exception was a ${throwableClass}\n`;
 
+/**
+ * @ensures names: result.includes(exceptionClass) && result.endsWith(": ")
+ */
 export const getUnexpectedException = (exceptionClass: string) =>
   `${getUnexpectedThrowable(exceptionClass)}: `;
 

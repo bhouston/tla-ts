@@ -36,6 +36,11 @@ export interface Identifier {
   name: string;
 }
 
+/**
+ * @requires (Number.isInteger(salt) && 0 <= salt && salt <= 1073741824)
+ * @ensures base: result.startsWith(base)
+ * @ensures salted: (result === base) === (salt === 0)
+ */
 const getSaltedName = (base: string, salt: number) => (salt === 0 ? base : `${base}_${salt}`);
 
 export const createContext = () => {
@@ -76,12 +81,23 @@ export const createContext = () => {
   return { names, salts, adjoin, adjoinPermanent, enter };
 };
 
+/**
+ * @requires Number.isInteger(code) && 0 <= code && code <= 0xffff
+ * @ensures spaces: result === (code === " ".charCodeAt(0) || (code >= "\t".charCodeAt(0) && code <= "\r".charCodeAt(0)))
+ */
 const isWhitespaceCode = (code: number) =>
   code === 32 || code === 9 || code === 10 || code === 13 || code === 12 || code === 11;
 
+/**
+ * @ensures plain: implies(!raw.includes("#"), result === raw)
+ */
 const stripSuffix = (raw: string): string => {
   const hash = raw.lastIndexOf("#");
   if (hash === -1 || hash === raw.length - 1) return raw;
+  /**
+   * @invariant Number.isInteger(i) && hash + 1 <= i && i <= raw.length
+   * @decreases raw.length - i
+   */
   for (let i = hash + 1; i < raw.length; i++) {
     const c = raw.charCodeAt(i);
     if (c < 48 || c > 57) return raw;
@@ -90,6 +106,10 @@ const stripSuffix = (raw: string): string => {
   const colon = raw.lastIndexOf(":", hash - 1);
   if (colon !== -1 && colon < hash - 1) {
     let isAllWord = true;
+    /**
+     * @invariant Number.isInteger(i) && colon + 1 <= i && i <= hash
+     * @decreases hash - i
+     */
     for (let i = colon + 1; i < hash; i++) {
       const c = raw.charCodeAt(i);
       if (!((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95)) {

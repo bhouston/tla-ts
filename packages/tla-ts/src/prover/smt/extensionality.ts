@@ -18,8 +18,19 @@ const UNRESOLVED_TRIGGER = "?trigger";
 
 const SET_HEADS = new Set([UNION, SUBSET, CUP, CAP, SET_MINUS, INT_RANGE, FUN_SET, SEQ]);
 
+/**
+ * @numeric int
+ * @requires Number.isInteger(start) && Number.isInteger(end) && 0 <= start && end <= s.length
+ * @ensures empty: implies(start >= end, !result)
+ * @ensures first: implies(result, s[start] >= "0" && s[start] <= "9")
+ */
 const isAllDigits = (s: string, start: number, end: number): boolean => {
   if (start >= end) return false;
+  /**
+   * @invariant Number.isInteger(i) && start <= i && i <= end
+   * @invariant implies(i > start, s[start] >= "0" && s[start] <= "9")
+   * @decreases end - i
+   */
   for (let i = start; i < end; i++) {
     const c = s.charCodeAt(i);
     if (c < 48 || c > 57) return false;

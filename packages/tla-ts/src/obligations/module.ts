@@ -382,6 +382,10 @@ const isInstanceDefinition = (value: unknown): value is InstanceDefinition =>
   typeof value.module === "string" &&
   "substitutions" in value;
 
+/**
+ * @ensures same: (result === 0) === (left === right)
+ * @ensures order: implies(left < right, result < 0) && implies(left > right, result > 0)
+ */
 export const compareNames = (left: string, right: string) =>
   left < right ? -1 : left > right ? 1 : 0;
 

@@ -499,6 +499,11 @@ const isFieldAccessOf = (expression: Expression, target: string, field: string):
   isIdentifier(expression.record, target) &&
   expression.field === field;
 
+/**
+ * @ensures same: implies(operator === expected, result)
+ * @ensures prefix: implies(result, operator.startsWith(expected))
+ * @ensures longer: implies(result && operator !== expected, operator.length > expected.length)
+ */
 const hasOperatorBaseName = (operator: string, expected: string): boolean =>
   operator === expected || operator.startsWith(`${expected}@`);
 

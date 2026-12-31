@@ -34,6 +34,11 @@ const MAX_OUTPUT_BYTES = 2 ** 28;
 
 const IS_WINDOWS = process.platform === "win32";
 
+/**
+ * @ensures some: result !== ""
+ * @ensures quoted: result === argument || (result.startsWith("'") && result.endsWith("'"))
+ * @ensures space: implies(argument.includes(" ") || argument.includes("$") || argument.includes(";"), result !== argument)
+ */
 export const quoteShellArgument = (argument: string) =>
   /^[+,\-./0-9:=@A-Z_a-z]+$/.test(argument) ? argument : `'${argument.replaceAll("'", "'\\''")}'`;
 

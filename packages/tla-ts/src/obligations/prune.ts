@@ -15,6 +15,10 @@ import {
 import { getExprLevel } from "./levels";
 import { shiftExpr } from "./substitution";
 
+/**
+ * @requires (Number.isInteger(depth) && 0 <= depth && depth <= 1073741824)
+ * @ensures deeper: result > depth && result - depth === 1
+ */
 const deepen = (depth: number) => depth + 1;
 
 const visitPositions = (expression: Expr, count: number, visit: (position: number) => void) => {

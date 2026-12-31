@@ -84,6 +84,10 @@ const quote = (text: string) => {
   return `${mark}${escaped.join("")}${mark}`;
 };
 
+/**
+ * @ensures ends: result.startsWith(open) && result.endsWith(close)
+ * @ensures none: implies(parts.length === 0, result === open + close)
+ */
 const list = (open: string, parts: string[], close: string) =>
   parts.length === 0 ? `${open}${close}` : `${open} ${parts.join(", ")} ${close}`;
 

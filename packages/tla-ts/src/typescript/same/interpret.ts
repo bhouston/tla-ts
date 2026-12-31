@@ -39,6 +39,10 @@ const LOGICAL_ASSIGNMENTS = new Map<ts.SyntaxKind, ts.SyntaxKind>([
 
 const LOGICAL_OPERATORS = new Set(LOGICAL_ASSIGNMENTS.values());
 
+/**
+ * @ensures proto: implies(key === "__proto__", !result)
+ * @ensures digits: implies(key === "0" || key === "10", !result)
+ */
 export const isPlainKey = (key: string) => !/^\d+$/.test(key) && key !== "__proto__";
 
 const isInherited = (key: string) => key in Object.prototype;

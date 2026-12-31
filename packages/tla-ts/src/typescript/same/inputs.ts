@@ -258,6 +258,10 @@ export const createInput = (
 
 const isReference = (type: ts.Type): type is ts.TypeReference => "target" in type;
 
+/**
+ * @ensures first: result.length >= 1 && (result[0] === value || Number.isNaN(value))
+ * @ensures both: (result.length === 2) === (value === 0)
+ */
 const listWithNegativeZero = (value: number) => (value === 0 ? [0, -0] : [value]);
 
 export const getConcrete = (

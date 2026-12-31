@@ -415,8 +415,18 @@ export const formatNestedMessage = (text: string, isTool: boolean): string => {
     : `${prefix}@!@!@STARTMSG ${code}:${MESSAGE_LEVEL.none} @!@!@\n${formatInnerMessage(code, inner, isTool)}\n@!@!@ENDMSG ${code} @!@!@`;
 };
 
+/**
+ * @requires (Number.isInteger(length) && 0 <= length && length <= 1073741824) && length <= 100
+ * @ensures width: result.length >= length
+ * @ensures kept: result.endsWith(String(value))
+ */
 export const zeroPad = (value: number, length = 2) => String(value).padStart(length, "0");
 
+/**
+ * @requires (Number.isInteger(milliseconds) && 0 <= milliseconds && milliseconds <= 1073741824)
+ * @ensures seconds: implies(milliseconds <= 3600000, result.endsWith("s"))
+ * @ensures days: implies(milliseconds > 86400000, result.endsWith("h") && result.includes("d "))
+ */
 export const formatTlcDuration = (milliseconds: number) => {
   const seconds = Math.floor(milliseconds / 1000) % 60;
   const minutes = Math.floor(milliseconds / 60_000) % 60;

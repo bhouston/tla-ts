@@ -239,11 +239,20 @@ const renamedSymbols = new WeakMap<Expression, ModuleSymbol>();
 
 export const KEY_SEPARATOR = "@";
 
+/**
+ * @ensures both: implies(result, name.length >= 3 && name.includes("@"))
+ * @ensures ends: implies(result, !name.endsWith("@"))
+ */
 const isKey = (name: string) => {
   const index = name.lastIndexOf(KEY_SEPARATOR);
   return index > 0 && index < name.length - 1;
 };
 
+/**
+ * @ensures prefix: key.startsWith(result)
+ * @ensures some: implies(key !== "" && key[0] !== "@", result !== "")
+ * @ensures plain: implies(!key.includes("@"), result === key)
+ */
 export const getKeyName = (key: string) =>
   isKey(key) ? key.slice(0, key.lastIndexOf(KEY_SEPARATOR)) : key;
 
@@ -512,9 +521,21 @@ const reportUnselectable = (name: string, range: SourceRange, unit: Unit) =>
 
 const isOperatorSymbol = (name: string) => !/^[\p{L}\d_]/u.test(name);
 
+/**
+ * @ensures start: implies(result, name.length >= 2 && name[0] === "<")
+ */
 const isStepName = (name: string) =>
-  name.startsWith("<") && ((name[1] >= "0" && name[1] <= "9") || name[1] === "*");
+  name.startsWith("<") &&
+  name.length > 1 &&
+  ((name[1] >= "0" && name[1] <= "9") || name[1] === "*");
 
+/**
+ * @requires (Number.isInteger(count) && 0 <= count && count <= 1073741824)
+ * @requires typeof operand !== "number" || Number.isInteger(operand)
+ * @ensures range: result === -1 || (Number.isInteger(result) && 0 <= result && result < count)
+ * @ensures left: implies(operand === "<<" && count > 0, result === 0)
+ * @ensures right: implies(operand === ">>" && count === 2, result === 1)
+ */
 export const getOperandIndex = (operand: number | "<<" | ">>", count: number) => {
   if (typeof operand === "number") return operand >= 1 && operand <= count ? operand - 1 : -1;
   if (operand === "<<") return count > 0 ? 0 : -1;
@@ -708,6 +729,10 @@ const getSelectedBody = (expression: Expression): Expression =>
     ? getSelectedBody(expression.body)
     : getLabelBody(expression);
 
+/**
+ * @requires typeof operand !== "number" || Number.isSafeInteger(operand)
+ * @ensures symbol: implies(operand === "<<", result === "<<") && implies(operand === ">>", result === ">>")
+ */
 const getOperandName = (operand: number | "<<" | ">>") =>
   typeof operand === "number" ? `argument selector ${operand}` : operand;
 

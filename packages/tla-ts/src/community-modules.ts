@@ -87,8 +87,21 @@ const defineBitwisePair = (name: string, compute: (left: number, right: number) 
   );
 };
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(value) && -2147483648 <= value && value <= 2147483647)
+ * @ensures disjoint: (result & value) === 0
+ * @ensures nonnegative: result >= 0
+ * @ensures zero: implies(value === 0, result === 0)
+ */
 export const invertBits = (value: number) => ~value & (0x7fffffff >> (Math.clz32(value) - 1));
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(value) && -2147483648 <= value && value <= 2147483647) && Number.isInteger(shift) && 0 <= shift && shift <= 31
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures none: implies(shift === 0, result === value)
+ */
 export const shiftRight = (value: number, shift: number) => (value >>> shift) | 0;
 
 const NOT_SIGNATURE = getBitwiseSignature("NotR", 1);
@@ -466,6 +479,13 @@ const getInteger = (record: Value, name: string) => {
   return value;
 };
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(left) && -2147483648 <= left && left <= 2147483647) && (Number.isInteger(right) && -2147483648 <= right && right <= 2147483647)
+ * @ensures nonnegative: result >= 0
+ * @ensures zero: implies(right === 0, result === Math.abs(left))
+ * @decreases Math.abs(right)
+ */
 const getGreatestCommonDivisor = (left: number, right: number): number =>
   right === 0 ? Math.abs(left) : getGreatestCommonDivisor(right, left % right);
 

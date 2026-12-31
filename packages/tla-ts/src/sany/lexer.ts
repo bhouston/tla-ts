@@ -352,6 +352,12 @@ const matchSpecToken = (source: string, offset: number) => {
       });
 };
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(column) && 0 <= column && column <= 1073741824)
+ * @ensures stop: result % 8 === 0
+ * @ensures next: column < result && result <= column + 8
+ */
 export const getTabStop = (column: number) => column + 8 - (column % 8);
 
 const getPositions = (source: string) => {

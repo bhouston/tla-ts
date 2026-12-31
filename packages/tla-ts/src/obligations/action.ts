@@ -61,9 +61,19 @@ const isLambdified = (expression: Expr) =>
   expression.args[0].kind === "Lambda" &&
   (isActionOperator(expression.operator) || isWrapper(expression.operator));
 
+/**
+ * @requires level === undefined || (Number.isInteger(level) && 0 <= level && level <= 3)
+ * @ensures level: Number.isInteger(result) && 0 <= result && result <= 2
+ * @ensures kept: implies(level !== undefined && level <= 2, result === level)
+ */
 const getInitialLevel = (level: number | undefined) =>
   level === undefined ? 2 : Math.min(2, level);
 
+/**
+ * @requires level === undefined || (Number.isInteger(level) && 0 <= level && level <= 3)
+ * @ensures none: (result === undefined) === (level === undefined)
+ * @ensures least: implies(level !== undefined, (result ?? 0) >= 1 && (result ?? 0) <= 2)
+ */
 const getDecrementedLevel = (level: number | undefined) =>
   level === undefined ? undefined : Math.max(1, level - 1);
 

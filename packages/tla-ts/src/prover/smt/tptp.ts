@@ -32,10 +32,22 @@ const EMPTY_SCOPE = new Map<string, Binding>();
 const TRUE_BINDING: Binding = { kind: "value", expression: "true", scope: EMPTY_SCOPE };
 const FALSE_BINDING: Binding = { kind: "value", expression: "false", scope: EMPTY_SCOPE };
 
+/**
+ * @numeric int
+ * @requires 0 <= startPos && startPos <= script.length
+ * @ensures range: startPos <= result && result <= script.length
+ * @ensures close: implies(startPos < script.length && script[startPos] === ")", result === startPos + 1)
+ */
 const skipBalanced = (script: string, startPos: number): number => {
   const len = script.length;
   let i = startPos;
   let depth = 1;
+  /**
+   * @invariant startPos <= i && i <= len && 0 <= depth && depth <= 1 + i - startPos
+   * @invariant implies(i === startPos, depth === 1)
+   * @invariant implies(i > startPos && script[startPos] === ")", depth === 0 && i === startPos + 1)
+   * @decreases len - i
+   */
   while (i < len && depth > 0) {
     const c = script.charCodeAt(i);
     if (c === 40) {
@@ -207,7 +219,16 @@ const getItems = (expression: SExpression) => {
   throw new TlaUnsupportedError(`the SMT-LIB token ${expression}`);
 };
 
+/**
+ * @ensures empty: implies(s === "", result)
+ * @ensures first: implies(result && s.length > 0, s[0] !== " " && s[0] !== "(" && s[0] !== "#")
+ */
 const isAllWord = (s: string): boolean => {
+  /**
+   * @invariant Number.isInteger(i) && 0 <= i && i <= s.length
+   * @invariant implies(i > 0, s[0] !== " " && s[0] !== "(" && s[0] !== "#")
+   * @decreases s.length - i
+   */
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);
     if (!((c >= 97 && c <= 122) || (c >= 65 && c <= 90) || (c >= 48 && c <= 57) || c === 95)) {
@@ -226,9 +247,18 @@ const getName = (translation: Translation, symbol: string) => {
   return name;
 };
 
+/**
+ * @ensures none: implies(args.length === 0, result === name)
+ * @ensures some: implies(args.length > 0, result.startsWith(name) && result.endsWith(")"))
+ */
 const applyName = (name: string, args: readonly string[]) =>
   args.length === 0 ? name : `${name}(${args.join(",")})`;
 
+/**
+ * @ensures none: implies(formulas.length === 0, result === (operator === "&" ? "$true" : "$false"))
+ * @ensures one: implies(formulas.length === 1, result === formulas[0])
+ * @ensures many: implies(formulas.length > 1, result.startsWith("(") && result.endsWith(")"))
+ */
 const joinFormulas = (formulas: readonly string[], operator: "&" | "|") =>
   formulas.length === 0
     ? operator === "&"
@@ -238,6 +268,10 @@ const joinFormulas = (formulas: readonly string[], operator: "&" | "|") =>
       ? formulas[0]
       : `(${formulas.join(` ${operator} `)})`;
 
+/**
+ * @ensures none: implies(variables.length === 0, result === body)
+ * @ensures some: implies(variables.length > 0, result.startsWith("(") && result.endsWith(")") && result.includes(body))
+ */
 const quantify = (variables: readonly string[], body: string, quantifier: "!" | "?" = "!") =>
   variables.length === 0 ? body : `(${quantifier} [${variables.join(",")}] : ${body})`;
 

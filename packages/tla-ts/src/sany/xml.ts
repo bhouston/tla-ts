@@ -42,6 +42,10 @@ interface XmlElement {
   children: XmlElement[];
 }
 
+/**
+ * @requires (Number.isInteger(kind) && 0 <= kind && kind <= 1073741824)
+ * @ensures kind: result.includes(String(kind))
+ */
 const getUnsupportedKind = (kind: number) =>
   `java.lang.IllegalArgumentException: unsupported kind: ${kind} in xml export`;
 

@@ -186,6 +186,9 @@ export const defineBinary = (
   evaluateBinary: compute,
 });
 
+/**
+ * @ensures int: implies(Number.isInteger(value), result === (value !== (value | 0)))
+ */
 export const isOutOfRange = (value: number) => value > MAXIMUM_INTEGER || value < MINIMUM_INTEGER;
 
 export const createOverflowError = (computation: string) =>
@@ -264,6 +267,9 @@ export const createClassCastError = (valueClass: string, targetClass: string) =>
     `class ${valueClass} cannot be cast to class ${targetClass} (${valueClass} and ${targetClass} are in unnamed module of loader 'app')`,
   );
 
+/**
+ * @ensures parts: result.includes(signature) && result.endsWith(message)
+ */
 const formatJavaOverrideError = (signature: string, message: string) =>
   `Attempted to apply the operator overridden by the Java method\n${signature},\nbut it produced the following error:\n${message}`;
 

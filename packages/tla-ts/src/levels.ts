@@ -261,9 +261,17 @@ export const createBoundScope = (bindings: [string, Definition | undefined][]) =
     new Map(),
   );
 
+/**
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824)
+ * @ensures operator: result.startsWith(operator) && result.length > operator.length + 1
+ */
 export const getArgumentKey = (operator: string, index: number) =>
   `${operator}${SEPARATOR}${index}`;
 
+/**
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824)
+ * @ensures operator: result.startsWith(operator) && result.endsWith(param) && result.length > operator.length + param.length + 2
+ */
 const getArgumentParamKey = (operator: string, index: number, param: string) =>
   `${operator}${SEPARATOR}${index}${SEPARATOR}${param}`;
 
@@ -296,6 +304,10 @@ const getFormalRenamer = (formals: OperatorParam[], sourceFormals: OperatorParam
   return (name: string) => renamed.get(name) ?? name;
 };
 
+/**
+ * @requires (Number.isInteger(operator) && 0 <= operator && operator <= 1073741824) && (Number.isInteger(operand) && 0 <= operand && operand <= 1073741824) && (Number.isInteger(argument) && 0 <= argument && argument <= 1073741824)
+ * @ensures parts: result.includes(",") && result.length >= 5
+ */
 const getConditionKey = (operator: number, operand: number, argument: number) =>
   `${operator},${operand},${argument}`;
 
@@ -946,6 +958,9 @@ type LevelMessage =
 
 const LOGICAL_OPERATORS = new Set(["/\\", "\\/", "=>", "<=>"]);
 
+/**
+ * @ensures two: implies(result, levels.length >= 2)
+ */
 const isMixed = (levels: number[]) =>
   levels.includes(ACTION_LEVEL) && levels.includes(TEMPORAL_LEVEL);
 

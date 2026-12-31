@@ -1078,6 +1078,10 @@ export const isLocallyResolved = (expression: Expression) =>
   (expression.kind === "Identifier" || expression.kind === "Apply") &&
   expression.resolution?.kind === "Local";
 
+/**
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824)
+ * @ensures mark: result.startsWith("#") && result.length >= 2
+ */
 export const getArgumentName = (index: number) => `#${index}`;
 
 export const getExceptAtExpression = (

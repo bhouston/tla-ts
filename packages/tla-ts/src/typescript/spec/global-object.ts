@@ -34,6 +34,9 @@ export interface GlobalUse {
   words: ReadonlySet<string>;
 }
 
+/**
+ * @ensures names: result === ["globalThis", "global"].includes(name)
+ */
 const isGlobalObjectName = (name: string) => name === "globalThis" || name === "global";
 
 const isWrapper = (

@@ -7,6 +7,13 @@ const LIMBS_IN_NUMBER = 3;
 const ZERO = 48;
 const LETTER = 87;
 
+/**
+ * @numeric int
+ * @requires -1000 <= index && index < digits.length
+ * @ensures none: implies(index < 0, result === 0)
+ * @ensures decimal: implies(index >= 0 && digits.charCodeAt(index) >= 48 && digits.charCodeAt(index) <= 57, result === digits.charCodeAt(index) - 48)
+ * @ensures letter: implies(index >= 0 && digits.charCodeAt(index) >= 97, result === digits.charCodeAt(index) - 87)
+ */
 const getDigit = (digits: string, index: number) => {
   const code = index < 0 ? ZERO : digits.charCodeAt(index);
   return code < LETTER ? code - ZERO : code - LETTER;

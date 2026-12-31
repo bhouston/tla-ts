@@ -631,6 +631,9 @@ const describeKind = (value: Value) => {
   return isSetValue(value) ? "set" : "function";
 };
 
+/**
+ * @ensures int: result === (value === (value | 0))
+ */
 export const isTlcInteger = (value: number) =>
   Number.isInteger(value) && value <= MAXIMUM_INTEGER && value >= MINIMUM_INTEGER;
 
@@ -1170,13 +1173,28 @@ interface StringOrder {
   unorderedString: string | undefined;
 }
 
+/**
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 export const hashUniqueString = (text: string): number => {
   const len = text.length;
   let h = (2166136261 ^ len) | 0;
   if (len <= 16) {
+    /**
+     * @invariant Number.isInteger(i) && 0 <= i && i <= len && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+     * @decreases len - i
+     */
     for (let i = 0; i < len; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   } else {
+    /**
+     * @invariant Number.isInteger(i) && 0 <= i && i <= 8 && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+     * @decreases 8 - i
+     */
     for (let i = 0; i < 8; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    /**
+     * @invariant Number.isInteger(i) && len - 8 <= i && i <= len && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+     * @decreases len - i
+     */
     for (let i = len - 8; i < len; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   }
   return h;
@@ -1242,9 +1260,22 @@ export const buildUniqueStringIndex = (texts: readonly string[]): Int32Array | u
   return slots;
 };
 
+/**
+ * @requires sorted.length <= 1000000 && !Number.isNaN(value)
+ * @requires forall(1, sorted.length, (at) => sorted[at - 1] <= sorted[at])
+ * @ensures range: Number.isInteger(result) && 0 <= result && result <= sorted.length
+ * @ensures below: result === 0 || sorted[result - 1] < value
+ * @ensures above: result === sorted.length || sorted[result] >= value
+ */
 const countLessThan = (sorted: Int32Array, value: number): number => {
   let lo = 0;
   let hi = sorted.length;
+  /**
+   * @invariant Number.isInteger(lo) && Number.isInteger(hi) && 0 <= lo && lo <= hi && hi <= sorted.length
+   * @invariant lo === 0 || sorted[lo - 1] < value
+   * @invariant hi === sorted.length || sorted[hi] >= value
+   * @decreases hi - lo
+   */
   while (lo < hi) {
     const mid = (lo + hi) >>> 1;
     if (sorted[mid] < value) lo = mid + 1;
@@ -2854,8 +2885,17 @@ const areSameEdges = (left: Int32Array, right: Int32Array, slot: number) => {
   return true;
 };
 
+/**
+ * @ensures length: implies(result, left.length === right.length)
+ * @ensures ends: implies(result && left.length > 0, left[0] === right[0] && left[left.length - 1] === right[right.length - 1])
+ */
 const areSameIntegers = (left: Int32Array, right: Int32Array) => {
   if (left.length !== right.length) return false;
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= left.length
+   * @invariant index === 0 || (left[0] === right[0] && left[index - 1] === right[index - 1])
+   * @decreases left.length - index
+   */
   for (let index = 0; index < left.length; index++) {
     if (left[index] !== right[index]) return false;
   }
@@ -3252,6 +3292,10 @@ const describeScalarMismatch = (
   return `Attempted to ${isEquality ? kind.equality : "compare"} ${kind.name} ${prettyPrint(formatValue(left))} with ${kind.other}:\n${prettyPrint(formatValue(right))}`;
 };
 
+/**
+ * @ensures verb: result === "check equality of" || result === "compare"
+ * @ensures equality: isEquality === result.includes("equality")
+ */
 const getComparisonVerb = (isEquality: boolean) => (isEquality ? "check equality of" : "compare");
 
 // Deviation from TLC: a string precedence bug in MethodValue#compareTo and #equals leaves only the other value in the message.
@@ -5337,8 +5381,19 @@ const getSubsetBase = (value: SubsetValue) => {
   return toFiniteSet(value.base).elements;
 };
 
+/**
+ * @requires (Number.isInteger(size) && 0 <= size && size <= 1073741824) && Number.isInteger(chosen) && -1000 <= chosen && chosen <= 1000000
+ * @ensures none: implies(chosen < 0 || chosen > size, result === 0n)
+ * @ensures one: implies(chosen === 0 || chosen === size, result === 1n)
+ */
 export const getBinomialCoefficient = (size: number, chosen: number) => {
   let result = chosen < 0 || chosen > size ? 0n : 1n;
+  /**
+   * @invariant Number.isInteger(index) && 1 <= index && result >= 0n
+   * @invariant implies(chosen < 0 || chosen > size, result === 0n)
+   * @invariant implies(chosen === 0 || chosen === size, index === 1 && result === 1n)
+   * @decreases BigInt(size - index + 1)
+   */
   for (let index = 1; index <= Math.min(chosen, size - chosen); index++) {
     result = (result * BigInt(size - index + 1)) / BigInt(index);
   }
@@ -5399,6 +5454,10 @@ export const getKSubsetDrawElements = (value: KSubsetValue, charges: ChargeTable
 export const isPowerSet = (value: Value): value is SubsetValue | KSubsetValue =>
   typeof value === "object" && (value.kind === "Subset" || value.kind === "KSubset");
 
+/**
+ * @ensures same: (result === 0) === (left === right)
+ * @ensures order: implies(left < right, result < 0) && implies(left > right, result > 0)
+ */
 const compareBigInts = (left: bigint, right: bigint) => (left < right ? -1 : left > right ? 1 : 0);
 
 const areBasesFinite = (
@@ -10069,16 +10128,33 @@ const copyFunctionValue = (finite: FunctionValue, position: number, next: Value)
 
 const HASH_SEED = 0x811c9dc5;
 
+/**
+ * @requires Number.isInteger(hash) && -2147483648 <= hash && hash <= 4294967295
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures zero: implies(hash === 0, result === 0)
+ */
 const finalizeHash = (hash: number) => {
   const first = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
   const second = Math.imul(first ^ (first >>> 13), 0xc2b2ae35);
   return second ^ (second >>> 16);
 };
 
+/**
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647) && (Number.isInteger(value) && -2147483648 <= value && value <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures same: implies(hash === value, result === 0)
+ */
 export const combineHash = (hash: number, value: number) => Math.imul(hash ^ value, 0x01000193);
 
+/**
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 const hashString = (value: string) => {
   let hash = HASH_SEED;
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= value.length && -2147483648 <= hash && hash <= 4294967295 && Number.isInteger(hash)
+   * @decreases value.length - index
+   */
   for (let index = 0; index < value.length; index++)
     hash = Math.imul(hash ^ value.charCodeAt(index), 0x01000193);
   return finalizeHash(hash);
@@ -10087,14 +10163,25 @@ const hashString = (value: string) => {
 const SET_HASH_SEED = 0x73a5c3e1;
 const FUNCTION_HASH_SEED = 0x66d1b4f7;
 
+/**
+ * @requires (Number.isInteger(elementHash) && -2147483648 <= elementHash && elementHash <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 const getElementContribution = (elementHash: number) =>
   finalizeHash((elementHash + 0x9e3779b9) | 0);
 
+/**
+ * @requires (Number.isInteger(keyHash) && -2147483648 <= keyHash && keyHash <= 2147483647) && (Number.isInteger(valueHash) && -2147483648 <= valueHash && valueHash <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 export const getEntryContribution = (keyHash: number, valueHash: number) =>
   finalizeHash((Math.imul(keyHash, 0x27d4eb2d) + valueHash) | 0);
 
 const UNFINGERPRINTABLE_HASH = 0x2f6b1c4d;
 
+/**
+ * @ensures one: implies(result, (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647))
+ */
 export const isUnfingerprintableHash = (hash: number) => hash === UNFINGERPRINTABLE_HASH;
 
 const computeValueHash = (value: SetValue | FunctionValue) => {
@@ -10317,6 +10404,11 @@ const hasEmptyFunctionBase = (value: SubsetValue) => {
   return base.kind === "LazyFunction" && getEmptiness(base.domain) === true;
 };
 
+/**
+ * @requires Number.isInteger(hash) && -2147483648 <= hash && hash <= 4294967295
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures zero: implies(hash === 0, result === 0)
+ */
 const finalizeFingerprint = (hash: number) => {
   const first = Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d);
   const second = Math.imul(first ^ (first >>> 12), 0x297a2d39);
@@ -10334,8 +10426,15 @@ const TUPLE_KEY_FINGERPRINT_MULS = Int32Array.from({ length: TUPLE_KEY_LIMIT }, 
   Math.imul(TUPLE_KEY_FINGERPRINTS[index], 0x165667b1),
 );
 
+/**
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 const fingerprintString = (value: string) => {
   let hash = 0x9747b28c;
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= value.length && -2147483648 <= hash && hash <= 4294967295 && Number.isInteger(hash)
+   * @decreases value.length - index
+   */
   for (let index = 0; index < value.length; index++)
     hash = Math.imul(hash ^ value.charCodeAt(index), 0x5bd1e995);
   return finalizeFingerprint(hash);
@@ -10344,6 +10443,10 @@ const fingerprintString = (value: string) => {
 const getElementFingerprint = (element: Value) =>
   finalizeFingerprint((getValueFingerprint(element) + 0x7f4a7c15) | 0);
 
+/**
+ * @requires (Number.isInteger(keyFingerprint) && -2147483648 <= keyFingerprint && keyFingerprint <= 2147483647) && (Number.isInteger(valueFingerprint) && -2147483648 <= valueFingerprint && valueFingerprint <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 export const getEntryFingerprintOf = (keyFingerprint: number, valueFingerprint: number) =>
   finalizeFingerprint((Math.imul(keyFingerprint, 0x165667b1) + valueFingerprint) | 0);
 

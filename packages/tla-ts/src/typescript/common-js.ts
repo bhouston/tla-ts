@@ -119,6 +119,12 @@ const resolveTarget = (
 };
 
 // PATTERN_KEY_COMPARE of Node's resolver, which puts the most specific pattern first.
+/**
+ * @requires left.length <= 1073741823 && right.length <= 1073741823
+ * @ensures same: implies(left === right, result === 0)
+ * @ensures specific: implies(left.indexOf("*") > right.indexOf("*") && right.indexOf("*") >= 0, result < 0)
+ * @ensures longer: implies(left.indexOf("*") === right.indexOf("*") && right.indexOf("*") >= 0 && left.length > right.length, result < 0)
+ */
 const comparePatterns = (left: string, right: string) => {
   const leftBase = left.indexOf("*") + 1 || left.length;
   const rightBase = right.indexOf("*") + 1 || right.length;
@@ -167,6 +173,10 @@ const resolveExports = (
   );
 };
 
+/**
+ * @ensures prefix: specifier.startsWith(result)
+ * @ensures whole: implies(!specifier.includes("/"), result === specifier)
+ */
 const getPackageName = (specifier: string) => {
   const segments = specifier.split("/");
   return specifier.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
@@ -226,6 +236,10 @@ const loadAsDirectory = (system: ProgramSystem, path: string) => {
 const loadRequired = (system: ProgramSystem, path: string) =>
   (path.endsWith("/") ? undefined : loadAsFile(system, path)) ?? loadAsDirectory(system, path);
 
+/**
+ * @ensures dot: implies(specifier === "." || specifier === "..", result)
+ * @ensures bare: implies(result, specifier[0] === "." || specifier[0] === "/")
+ */
 const isRelative = (specifier: string) =>
   specifier.startsWith("./") ||
   specifier.startsWith("../") ||
@@ -234,6 +248,9 @@ const isRelative = (specifier: string) =>
   specifier === "..";
 
 // A specifier of a module that Node builds in.
+/**
+ * @ensures scheme: implies(specifier.startsWith("node:"), result)
+ */
 export const isNodeModule = (specifier: string) =>
   specifier.startsWith("node:") || NODE_MODULES.has(specifier);
 

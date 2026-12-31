@@ -82,6 +82,9 @@ const createUnsupportedError = (value: Value) =>
     `Cannot convert value: unsupported value type tlc2.value.impl.${getJavaClassName(value)}`,
   );
 
+/**
+ * @ensures quoted: result.startsWith("\"") && result.endsWith("\"") && result.length >= 2
+ */
 const toJsonString = (text: string) =>
   JSON.stringify(text).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029");
 
@@ -102,6 +105,10 @@ const toFunctionJson = (value: Value) => {
     : toObjectJson(functionValue);
 };
 
+/**
+ * @ensures classes: implies(className === "TupleValue" || className === "", !result)
+ * @ensures suffix: implies(result, className.startsWith("Fcn") && className.endsWith("Value"))
+ */
 const isFunctionClass = (className: string) =>
   className === "FcnRcdValue" || className === "FcnLambdaValue";
 

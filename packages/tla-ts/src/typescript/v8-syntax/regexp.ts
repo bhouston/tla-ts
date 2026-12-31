@@ -67,18 +67,43 @@ interface PropertyName {
   value: string | undefined;
 }
 
+/**
+ * @requires character.length === 1
+ * @requires Number.isInteger(codePoint) && 0 <= codePoint && codePoint <= END
+ * @ensures end: implies(codePoint === END, !result)
+ * @ensures plus: implies(character === "+", result === (codePoint === 0x2b))
+ */
 const is = (codePoint: number, character: string) => codePoint === character.charCodeAt(0);
 
+/**
+ * @requires Number.isInteger(codePoint) && 0 <= codePoint && codePoint <= END
+ * @ensures member: implies(result, characters.includes(String.fromCharCode(codePoint)))
+ * @ensures end: implies(codePoint === END, !result)
+ */
 const isOneOf = (codePoint: number, characters: string) =>
   codePoint < 0x80 && characters.includes(String.fromCharCode(codePoint));
 
 const getCharacter = (codePoint: number) =>
   codePoint === END ? "" : String.fromCodePoint(codePoint);
 
+/**
+ * @requires Number.isInteger(codePoint)
+ * @ensures characters: result === (("0".charCodeAt(0) <= codePoint && codePoint <= "9".charCodeAt(0)))
+ */
 const isDecimalDigit = (codePoint: number) => codePoint >= 0x30 && codePoint <= 0x39;
 
+/**
+ * @requires Number.isInteger(codePoint)
+ * @ensures characters: result === (("0".charCodeAt(0) <= codePoint && codePoint <= "7".charCodeAt(0)))
+ */
 const isOctalDigit = (codePoint: number) => codePoint >= 0x30 && codePoint <= 0x37;
 
+/**
+ * @numeric int
+ * @requires 0 <= codePoint && codePoint <= END
+ * @ensures decimal: implies(("0".charCodeAt(0) <= codePoint && codePoint <= "9".charCodeAt(0)), result === codePoint - "0".charCodeAt(0))
+ * @ensures range: -1 <= result && result <= 15
+ */
 const getHexValue = (codePoint: number) =>
   isDecimalDigit(codePoint)
     ? codePoint - 0x30
@@ -86,8 +111,16 @@ const getHexValue = (codePoint: number) =>
       ? (codePoint | 0x20) - 0x57
       : -1;
 
+/**
+ * @requires Number.isInteger(codePoint) && 0 <= codePoint && codePoint <= END
+ * @ensures lead: result === ((codePoint & 0x3ffc00) === 0xd800)
+ */
 const isLeadSurrogate = (codePoint: number) => codePoint >= 0xd800 && codePoint <= 0xdbff;
 
+/**
+ * @requires Number.isInteger(codePoint) && 0 <= codePoint && codePoint <= END
+ * @ensures trail: result === ((codePoint & 0x3ffc00) === 0xdc00)
+ */
 const isTrailSurrogate = (codePoint: number) => codePoint >= 0xdc00 && codePoint <= 0xdfff;
 
 const isIdentifierStart = (codePoint: number) =>

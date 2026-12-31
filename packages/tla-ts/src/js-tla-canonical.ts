@@ -83,9 +83,17 @@ const createUnkeptError = (what: string) =>
     EXIT_STATUS.assertViolation,
   );
 
+/**
+ * @requires (Number.isInteger(bits) && 0 <= bits && bits <= 1073741824) && (Number.isInteger(slot) && 0 <= slot && slot <= 1073741824) && bits + (slot >> 5) < edges.length
+ * @ensures bit: result === ((edges[bits + (slot >> 5)] & (1 << (slot & 31))) !== 0)
+ */
 const hasSlotBit = (edges: Int32Array, bits: number, slot: number) =>
   ((edges[bits + (slot >> 5)] >>> (slot & 31)) & 1) === 1;
 
+/**
+ * @requires (Number.isInteger(bits) && 0 <= bits && bits <= 1073741824) && (Number.isInteger(slot) && 0 <= slot && slot <= 1073741824) && bits + (slot >> 5) < edges.length
+ * @ensures set: (edges[bits + (slot >> 5)] & (1 << (slot & 31))) !== 0
+ */
 const setSlotBit = (edges: Int32Array, bits: number, slot: number) => {
   edges[bits + (slot >> 5)] |= 1 << (slot & 31);
 };
@@ -339,12 +347,22 @@ const PLAN_HOLDERS: FunctionValue[] = [];
 
 const PLAN_HASH_TABLE_SIZE = 16384;
 
+/**
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures zero: implies(hash === 0, result === 0)
+ */
 const finalizePlanHash = (hash: number) => {
   const first = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
   const second = Math.imul(first ^ (first >>> 13), 0xc2b2ae35);
   return second ^ (second >>> 16);
 };
 
+/**
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures zero: implies(hash === 0, result === 0)
+ */
 const finalizePlanFp = (hash: number) => {
   const first = Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d);
   const second = Math.imul(first ^ (first >>> 12), 0x297a2d39);

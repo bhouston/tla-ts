@@ -34,9 +34,18 @@ export interface Context {
 
 const EMPTY_IDENT: Ident = { rep: "", salt: -1, name: "", prev: undefined };
 
+/**
+ * @ensures shape: implies(result, s.length >= 2 && s[0] === "_")
+ * @ensures one: implies(s.length === 2 && s[0] === "_", result === (s[1] >= "0" && s[1] <= "9"))
+ */
 const isUnderscoreDigits = (s: string) => {
   const len = s.length;
   if (len < 2 || s.charCodeAt(0) !== 95) return false;
+  /**
+   * @invariant Number.isInteger(i) && 1 <= i && i <= len
+   * @invariant implies(i >= 2, s[1] >= "0" && s[1] <= "9")
+   * @decreases len - i
+   */
   for (let i = 1; i < len; i++) {
     const c = s.charCodeAt(i);
     if (c < 48 || c > 57) return false;

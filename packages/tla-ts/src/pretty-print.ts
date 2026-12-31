@@ -57,6 +57,12 @@ const DELIMITERS: Record<string, Delimiters> = {
   },
 };
 
+/**
+ * @requires character === undefined || character.length === 1
+ * @ensures none: implies(character === undefined, !result)
+ * @ensures ascii: implies(character !== undefined && character.charCodeAt(0) < 0x80, result === "\t\n\v\f\r\x1c\x1d\x1e\x1f ".includes(character ?? ""))
+ * @ensures noBreak: implies(character === "\u00a0" || character === "\u2007" || character === "\u202f", !result)
+ */
 const isWhitespace = (character: string | undefined) => {
   if (character === undefined) return false;
   const code = character.charCodeAt(0);
@@ -262,16 +268,37 @@ const parsePrinted = (text: string) => {
 };
 
 // TLC's parser takes any character after the < that opens a sequence and after the > that closes one.
+/**
+ * @numeric int
+ * @requires 0 <= index && index <= text.length
+ * @ensures start: implies(index === 0, !result)
+ * @ensures bracket: implies(result, text[index - 1] === "<" || text[index - 1] === ">")
+ * @ensures close: implies(index > 0 && text[index - 1] === ">", result)
+ */
 const isAfterBracket = (text: string, index: number) => {
   let first = index;
-  while (text[first - 1] === "<") first--;
-  return text[first - 1] === ">" || (index - first) % 2 === 1;
+  /**
+   * @invariant 0 <= first && first <= index
+   * @invariant implies(first < index, text[index - 1] === "<")
+   * @decreases first
+   */
+  while (first > 0 && text[first - 1] === "<") first--;
+  return (first > 0 && text[first - 1] === ">") || (index - first) % 2 === 1;
 };
 
 // TLC's parser fails at an underscore outside a string, since its identifiers have only letters and digits.
+/**
+ * @numeric int
+ * @ensures none: implies(!text.includes("_"), !result)
+ */
 const hasUnparsedUnderscore = (text: string) => {
   let underscore = text.indexOf("_");
   let start = 0;
+  /**
+   * @invariant -1 <= underscore && underscore < text.length && 0 <= start && start <= text.length
+   * @invariant implies(underscore !== -1, text.includes("_"))
+   * @decreases text.length - start
+   */
   while (underscore !== -1) {
     const quote = text.indexOf('"', start);
     if (quote === -1 || underscore < quote) return !isAfterBracket(text, underscore);

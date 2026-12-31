@@ -91,6 +91,10 @@ const getLoopId = (value: Expression) =>
       ? value.name
       : undefined;
 
+/**
+ * @requires id.startsWith("LoopId")
+ * @ensures name: result === "Loop" + id.slice(6)
+ */
 const getLoopName = (id: string, loopNames: readonly string[]) =>
   id.startsWith("LoopId") ? `Loop${id.slice(6)}` : loopNames[Number(id) - 1];
 

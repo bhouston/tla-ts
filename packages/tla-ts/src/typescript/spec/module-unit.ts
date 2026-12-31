@@ -285,6 +285,11 @@ export const computeUnitKey = (input: UnitKeyInput): string => {
 
 // ---- Flat binary encoding / decoding ----
 
+/**
+ * @requires (Number.isInteger(n) && 0 <= n && n <= 1073741824)
+ * @ensures aligned: result % 4 === 0
+ * @ensures next: n <= result && result < n + 4
+ */
 const align4 = (n: number) => (n + 3) & ~3;
 
 const textEncoder = new TextEncoder();
@@ -2199,6 +2204,11 @@ export interface BinaryFragmentsImage {
   readonly rawExtraMetaBytes: Uint8Array;
 }
 
+/**
+ * @requires (Number.isInteger(n) && 0 <= n && n <= 1073741824)
+ * @ensures aligned: result % 8 === 0
+ * @ensures next: n <= result && result < n + 8
+ */
 const align8 = (n: number): number => (n + 7) & ~7;
 
 const encodeBinaryFragmentsMeta = (

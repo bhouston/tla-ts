@@ -14,6 +14,11 @@ interface FingerprintTable {
   insert: (first: number, second: number) => boolean;
 }
 
+/**
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures zero: implies(hash === 0, result === 0)
+ */
 const mixHash = (hash: number) => {
   const first = Math.imul(hash ^ (hash >>> 16), 0x7feb352d);
   const second = Math.imul(first ^ (first >>> 15), 0x846ca68b);
@@ -82,6 +87,11 @@ export const createStateTable = (states: Value[][]): StateTable => ({
   states,
 });
 
+/**
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824) && (Number.isInteger(valueHash) && -2147483648 <= valueHash && valueHash <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures zero: implies(valueHash === 0, result === 0)
+ */
 const getVariableHash = (index: number, valueHash: number) =>
   Math.imul(valueHash, Math.imul(2 * index + 1, 0x5bd1e995));
 

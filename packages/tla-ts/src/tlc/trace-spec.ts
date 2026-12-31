@@ -37,6 +37,9 @@ const indent = (text: string, depth: number) => {
   return prefix + splitLines(text).join(`\n${prefix}`);
 };
 
+/**
+ * @ensures module: result.startsWith("---- MODULE ") && result.includes(module)
+ */
 const getPrimer = (module: string, extendedModules: string[]) =>
   `---- MODULE ${module} ----\nEXTENDS ${extendedModules.join(", ")}\n\n`;
 
@@ -49,6 +52,9 @@ const getConjunction = (state: [string, string][], prefix?: string) =>
     2,
   );
 
+/**
+ * @ensures name: result.startsWith(name) && result.endsWith("----\n")
+ */
 const getInstance = (name: string, module: string, definition: string) =>
   `${name} ==\n${INDENT}LET ${module} == INSTANCE ${module}\n${INDENT}IN ${module}!${definition}\n----\n`;
 

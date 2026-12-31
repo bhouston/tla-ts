@@ -16,6 +16,10 @@ const encodeTable = (values: Iterable<number>) =>
 const hashWord = (word: Buffer, bits: number) =>
   Math.imul(word.readInt32LE(0), HASH_FACTOR) >>> (32 - bits);
 
+/**
+ * @requires (Number.isInteger(byte) && 0 <= byte && byte <= 255)
+ * @ensures ascii: result === ("a".charCodeAt(0) <= byte && byte <= "z".charCodeAt(0))
+ */
 const isLowercase = (byte: number) => byte >= 97 && byte <= 122;
 
 const getWord = (words: Buffer, length: number, id: number) => {

@@ -1,5 +1,16 @@
+/**
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ * @ensures empty: implies(text === "", result === 0)
+ * @ensures one: implies(text.length === 1, result === text.charCodeAt(0))
+ */
 export const getJavaHashCode = (text: string): number => {
   let hash = 0;
+  /**
+   * @invariant 0 <= index && index <= text.length && (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647)
+   * @invariant implies(index === 0, hash === 0)
+   * @invariant implies(index === 1, hash === text.charCodeAt(0))
+   * @decreases text.length - index
+   */
   for (let index = 0; index < text.length; index++) {
     hash = (Math.imul(hash, 31) + text.charCodeAt(index)) | 0;
   }
@@ -16,6 +27,11 @@ export const getHashMapCapacity = (size: number, initialCapacity = 16) => {
   return capacity;
 };
 
+/**
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647)
+ * @requires Number.isInteger(capacity) && 1 <= capacity && capacity <= 1073741824
+ * @ensures bucket: Number.isInteger(result) && 0 <= result && result < capacity
+ */
 export const getHashMapBucket = (hash: number, capacity: number) =>
   (hash ^ (hash >>> 16)) & (capacity - 1);
 

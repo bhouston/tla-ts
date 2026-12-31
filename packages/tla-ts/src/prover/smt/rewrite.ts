@@ -964,11 +964,20 @@ const INT_LIT_TERMS: Term[] = Array.from({ length: 33 }, (_, n) => {
   return { isBool: false, text: `(${CAST_INT} ${s})`, integer: s };
 });
 
+/**
+ * @requires /^[0-9]+$/.test(raw)
+ * @ensures some: result.length >= 1 && raw.endsWith(result)
+ * @ensures zero: result.length === 1 || result[0] !== "0"
+ */
 const normalizeDecimalInt = (raw: string): string => {
   const len = raw.length;
   if (len === 1) return raw;
   if (raw.charCodeAt(0) !== 48) return raw;
   let i = 1;
+  /**
+   * @invariant Number.isInteger(i) && 1 <= i && i <= len - 1
+   * @decreases BigInt(len - i)
+   */
   while (i < len - 1 && raw.charCodeAt(i) === 48) i++;
   return raw.slice(i);
 };

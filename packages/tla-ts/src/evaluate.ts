@@ -1858,6 +1858,11 @@ export interface StartupModule {
   getOrderedDefinitions?: () => StartupDefinition[];
 }
 
+/**
+ * @requires Number.isInteger(code) && 0 <= code && code <= 0xffff
+ * @ensures printable: implies(" ".charCodeAt(0) <= code && code <= "~".charCodeAt(0), result)
+ * @ensures vertical: implies(code === "\v".charCodeAt(0) || code > "~".charCodeAt(0), !result)
+ */
 const isStringUnitsChar = (code: number) =>
   (code >= 32 && code <= 126) || code === 9 || code === 10 || code === 12 || code === 13;
 

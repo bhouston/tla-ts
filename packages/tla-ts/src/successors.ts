@@ -209,6 +209,10 @@ const evaluateCached = (
     ? evaluate(expression, context)
     : (evaluators[index] ??= getEntryEvaluator(expression, context.environment))(context);
 
+/**
+ * @ensures word: implies(operator === "" || operator === "#" || operator === "/=", !result)
+ * @ensures member: implies(operator === "\\in" || operator === "=", result)
+ */
 const isAssignmentOperator = (operator: string) =>
   operator === "=" || operator === "\\in" || operator === "\\subseteq";
 
@@ -1370,6 +1374,11 @@ const compileRandomAction = (expression: Expression, environment: Environment) =
     : runners.reduce((left, right) => compileRandomChoice([left, right]));
 };
 
+/**
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824) && (Number.isInteger(count) && 0 <= count && count <= 1073741824) && index < count
+ * @ensures inside: 0 <= result && result < count
+ * @ensures first: (result === 0) === (index === 0)
+ */
 const getForallIndex = (index: number, count: number) => (index === 0 ? 0 : count - index);
 
 const compileAction = (

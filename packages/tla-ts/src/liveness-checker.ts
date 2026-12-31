@@ -251,6 +251,9 @@ const isSameState = (left: Value[], right: Value[]) => {
   }
 };
 
+/**
+ * @ensures shorter: result.length <= path.length
+ */
 const removeRepeats = (path: number[]) =>
   path.filter((node, position) => position === 0 || path[position - 1] !== node);
 
@@ -290,13 +293,28 @@ const writeToPool = <Data extends Int32Array | Uint8Array>(
 
 const getActionWords = (solution: Solution) => (solution.actionChecks.length + 31) >>> 5;
 
+/**
+ * @numeric int
+ * @requires 0 <= words && words <= 100000 && positions.every((position) => Number.isInteger(position) && 0 <= position && position < 32 * words)
+ * @ensures length: result.length === words
+ */
 const createMask = (words: number, positions: number[]) => {
   const mask = new Int32Array(words);
   for (const position of positions) mask[position >>> 5] |= 1 << (position & 31);
   return mask;
 };
 
+/**
+ * @requires (Number.isInteger(offset) && 0 <= offset && offset <= 1073741824) && offset + mask.length <= actions.length
+ * @ensures first: implies(result && mask.length > 0, (actions[offset] & mask[0]) === mask[0])
+ * @ensures none: implies(mask.length === 0, result)
+ */
 const hasActions = (actions: Int32Array, offset: number, mask: Int32Array) => {
+  /**
+   * @invariant 0 <= word && word <= mask.length
+   * @invariant implies(word > 0, (actions[offset] & mask[0]) === mask[0])
+   * @decreases mask.length - word
+   */
   for (let word = 0; word < mask.length; word++) {
     if ((actions[offset + word] & mask[word]) !== mask[word]) return false;
   }

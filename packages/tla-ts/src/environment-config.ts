@@ -184,6 +184,9 @@ const createModelValues = (value: ConfigValue) => {
 };
 
 // TLC's instance copy has an OpDefNode of its own, so it reads the [Mod] entries on the body but not a plain entry.
+/**
+ * @ensures distinct: result.startsWith(key) && result.length > key.length
+ */
 const getCopyKey = (key: string) => `${key}${KEY_SEPARATOR}`;
 
 const getModuleEntryKeys = (

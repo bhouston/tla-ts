@@ -299,6 +299,12 @@ const OPERATORS: (string | [spelling: string, text: string])[] = [
   ["≀", "\\wr"],
 ];
 
+/**
+ * @requires text.length >= 3 && text[0] === "\\"
+ * @ensures prefix: result.startsWith("0") && result.length === text.length
+ * @ensures hexadecimal: implies(text[1] === "h" || text[1] === "H", result.startsWith("0x"))
+ * @ensures digits: result.endsWith(text.slice(2))
+ */
 const getBasedLiteral = (text: string) =>
   `0${text[1] === "h" || text[1] === "H" ? "x" : text[1]}${text.slice(2)}`;
 
@@ -359,6 +365,12 @@ interface Operator {
   text: string;
 }
 
+/**
+ * @numeric int
+ * @requires 0 <= index && index < source.length - 1
+ * @ensures first: ((result >>> 16) & 0xffff) === source.charCodeAt(index)
+ * @ensures second: (result & 0xffff) === source.charCodeAt(index + 1)
+ */
 const getOperatorPrefix = (source: string, index: number) =>
   (source.charCodeAt(index) << 16) | source.charCodeAt(index + 1);
 
@@ -394,12 +406,23 @@ const matchOperator = (source: string, index: number) => {
 
 const UNICODE_NAMES = new Set(["ℕ", "ℤ", "ℝ"]);
 
+/**
+ * @numeric int
+ * @pure isMatch
+ * @requires 0 <= index && index <= source.length
+ * @ensures range: index <= result && result <= source.length
+ * @ensures stop: result === source.length || !isMatch(source[result])
+ */
 export const skipWhile = (
   source: string,
   index: number,
   isMatch: (character: string) => boolean,
 ) => {
   let end = index;
+  /**
+   * @invariant index <= end && end <= source.length
+   * @decreases source.length - end
+   */
   while (end < source.length && isMatch(source[end])) end++;
   return end;
 };

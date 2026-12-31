@@ -117,20 +117,42 @@ export interface Names {
 
 const FIELD_NAME = /^(?![SW]F_)\w*[A-Za-z]\w*$/;
 
+/**
+ * @ensures some: implies(result, name.length >= 1)
+ * @ensures fairness: implies(name.startsWith("WF_") || name.startsWith("SF_"), !result)
+ */
 export const isFieldName = (name: string) => FIELD_NAME.test(name) && !KEYWORDS.has(name);
 
+/**
+ * @ensures some: implies(result, name.length > 0)
+ * @ensures standard: implies(name === "Nat" || name === "TRUE" || name === "Append", !result)
+ */
 export const isDefinitionName = (name: string) =>
   isFieldName(name) && !STANDARD_OPERATORS.includes(name);
 
 const NUMBERED_NAME = /^(.+)_([1-9]\d*)$/;
 
+/**
+ * @ensures start: /^[A-Za-z_]/.test(result)
+ * @ensures letter: /[A-Za-z]/.test(result)
+ */
 const getNameBase = (base: string) => {
   const sanitized = base.replace(/[^A-Za-z0-9_]/g, "_");
   return /^[A-Za-z_]/.test(sanitized) && /[A-Za-z]/.test(sanitized) ? sanitized : `v${sanitized}`;
 };
 
+/**
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824)
+ * @ensures base: result.startsWith(name)
+ * @ensures first: implies(index === 0, result === name)
+ * @ensures next: implies(index > 0, result.length >= name.length + 2)
+ */
 const getNumberedName = (name: string, index: number) => (index === 0 ? name : `${name}_${index}`);
 
+/**
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824)
+ * @ensures start: /^[A-Za-z_]/.test(result)
+ */
 export const getFreshName = (base: string, index: number) =>
   getNumberedName(getNameBase(base), index);
 

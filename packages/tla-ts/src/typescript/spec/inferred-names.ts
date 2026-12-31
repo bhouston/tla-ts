@@ -139,6 +139,9 @@ const isCallOrNew = (node: ts.Expression) => {
   );
 };
 
+/**
+ * @ensures zero: implies(text === "0", result) && implies(text === "" || text === "01" || text === "4294967295", !result)
+ */
 const isArrayIndex = (text: string) => /^(0|[1-9]\d*)$/.test(text) && Number(text) < 4294967295;
 
 // V8 marks an arrow could_be_immediately_invoked when its head directly follows a primary `(`.

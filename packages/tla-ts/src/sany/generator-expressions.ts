@@ -54,8 +54,15 @@ import {
 import { resolveSynonym } from "../tlc/jar-data";
 import { getOperandSpan } from "./generator-def-entries";
 
+/**
+ * @ensures some: implies(result, name.length > 0 && !name.includes("!") && !name.includes(" "))
+ */
 const isIdentifier = (name: string) => /^[A-Za-z0-9_]+$/.test(name);
 
+/**
+ * @ensures bang: implies(result, name.includes("!") && name.length >= 1)
+ * @ensures double: implies(name === "!!", !result)
+ */
 const isSelector = (name: string) => name !== "!!" && name.includes("!");
 
 interface BoundSymbols {

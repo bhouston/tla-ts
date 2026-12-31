@@ -2160,6 +2160,12 @@ export const chargeFunctionConstruction = (
   if (node >= 0 && drawn === undefined) addCost(coverage.costs, node, size);
 };
 
+/**
+ * @requires 0n <= value && value < 18446744073709551616n
+ * @ensures range: Number.isInteger(result) && 0 <= result && result <= 64
+ * @ensures zero: (result === 64) === (value === 0n)
+ * @ensures top: (result === 0) === (value >= 9223372036854775808n)
+ */
 const getLeadingZeros = (value: bigint) => {
   const high = Number(value >> 32n);
   return high === 0 ? 32 + Math.clz32(Number(value & 0xffffffffn)) : Math.clz32(high);

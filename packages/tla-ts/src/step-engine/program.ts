@@ -19,6 +19,10 @@ export interface Program {
   inferred: Map<string, Kind | undefined>;
 }
 
+/**
+ * @ensures shorter: result.length <= key.length
+ * @ensures whole: implies(!key.includes("@"), result === key)
+ */
 export const getShortName = (key: string) => key.slice(0, key.indexOf("@") >>> 0);
 
 export const getGlobalValue = (

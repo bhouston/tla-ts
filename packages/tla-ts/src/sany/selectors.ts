@@ -72,6 +72,11 @@ const PROOF_STEP_OPERATORS = new Map([
   ["$Suffices", "SUFFICES"],
 ]);
 
+/**
+ * @decreases name.length
+ * @ensures plain: implies(!name.includes("!"), result.length === 1 && result[0] === name)
+ * @ensures some: result.length >= 1
+ */
 const getNameParts = (name: string): string[] => {
   if (name.length > 3 && name.endsWith("!!!")) return [...getNameParts(name.slice(0, -3)), "!!"];
   const parts = name.split("!");

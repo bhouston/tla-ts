@@ -262,6 +262,11 @@ export const BUILTIN_SYMBOLS: Partial<Record<Builtin, string>> = {
 export const getNames = (prefix: string, count: number) =>
   Array.from({ length: count }, (_value, index) => `${prefix}${index + 1}`);
 
+/**
+ * @requires (Number.isInteger(depth) && 0 <= depth && depth <= 1073741824)
+ * @ensures name: result.startsWith(name) && result.includes("#")
+ * @ensures sort: implies(sort === "Idv", !result.slice(name.length).includes(":"))
+ */
 export const getVariable = (name: string, depth: number, sort = "Idv") =>
   `${name}${sort === "Idv" ? "" : `:${sort}`}#${depth}`;
 
@@ -284,12 +289,26 @@ export const forall = (
           : `(! ${body} ${patterns.map((pattern) => `:pattern (${pattern.join(" ")})`).join(" ")})`
       })`;
 
+/**
+ * @ensures none: implies(items.length === 0, result === "true")
+ * @ensures one: implies(items.length === 1, result === items[0])
+ * @ensures many: implies(items.length > 1, result.startsWith("(and ") && result.endsWith(")"))
+ */
 export const conjoin = (items: string[]) =>
   items.length === 0 ? "true" : items.length === 1 ? items[0] : `(and ${items.join(" ")})`;
 
+/**
+ * @ensures none: implies(items.length === 0, result === "false")
+ * @ensures one: implies(items.length === 1, result === items[0])
+ * @ensures many: implies(items.length > 1, result.startsWith("(or ") && result.endsWith(")"))
+ */
 export const disjoin = (items: string[]) =>
   items.length === 0 ? "false" : items.length === 1 ? items[0] : `(or ${items.join(" ")})`;
 
+/**
+ * @ensures none: implies(args.length === 0, result === symbol)
+ * @ensures some: implies(args.length > 0, result.startsWith("(") && result.endsWith(")") && result.includes(symbol))
+ */
 export const call = (symbol: string, args: string[]) =>
   args.length === 0 ? symbol : `(${symbol} ${args.join(" ")})`;
 
@@ -302,8 +321,23 @@ export const declare = (symbol: string, arity: number, sort = "Idv", argSort = "
   return `(declare-fun ${symbol} (${Array.from({ length: arity }, () => argSort).join(" ")}) ${sort})`;
 };
 
+/**
+ * @numeric int
+ * @requires Number.isInteger(from) && 0 <= from && from <= text.length
+ * @ensures range: Number.isInteger(result) && from <= result && result <= text.length
+ * @ensures close: implies(from < text.length && text[from] === "(" && result < text.length, text[result] === ")")
+ * @ensures single: implies(from < text.length && text[from] !== "(" && text[from] !== ")", result === from)
+ */
 export const getClosing = (text: string, from: number) => {
   let depth = 0;
+  /**
+   * @invariant Number.isInteger(index) && from <= index && index <= text.length && Number.isInteger(depth)
+   * @invariant implies(index === from, depth === 0) && implies(index > from, depth !== 0)
+   * @invariant implies(index > from && text[from] === "(", depth >= 1)
+   * @invariant implies(index > from, text[from] === "(" || text[from] === ")")
+   * @invariant from - index <= depth && depth <= index - from
+   * @decreases text.length - index
+   */
   for (let index = from; index < text.length; index++) {
     if (text[index] === "(") depth++;
     if (text[index] === ")") depth--;

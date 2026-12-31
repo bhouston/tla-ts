@@ -617,11 +617,24 @@ interface SmtHeader {
   logic: string;
 }
 
+/**
+ * @requires Number.isInteger(c) && 0 <= c && c <= 0xffff
+ * @ensures word: result === (("0".charCodeAt(0) <= c && c <= "9".charCodeAt(0)) || ("A".charCodeAt(0) <= c && c <= "Z".charCodeAt(0)) || ("a".charCodeAt(0) <= c && c <= "z".charCodeAt(0)) || c === "_".charCodeAt(0))
+ */
 const isWordCharCode = (c: number) =>
   (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95;
 
+/**
+ * @ensures some: implies(result, line.includes("Idv"))
+ * @ensures whole: implies(line === "Idv", result)
+ */
 const hasIdvWord = (line: string): boolean => {
   let pos = line.indexOf("Idv");
+  /**
+   * @invariant Number.isInteger(pos) && -1 <= pos && pos <= line.length && implies(pos !== -1, line.includes("Idv"))
+   * @invariant implies(line === "Idv", pos === 0)
+   * @decreases BigInt(pos === -1 ? 0 : line.length + 1 - pos)
+   */
   while (pos !== -1) {
     const before = pos === 0 ? 0 : line.charCodeAt(pos - 1);
     const after = pos + 3 < line.length ? line.charCodeAt(pos + 3) : 0;

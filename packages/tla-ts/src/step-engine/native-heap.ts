@@ -376,6 +376,13 @@ const isDistinctFromRandom = (random: Value, key: string) => {
 const getPageLength = (page: Value) =>
   isCanonicalPage(page) ? page.records.length : getList(page).length;
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(index) && 0 <= index && index <= 1073741824) && (Number.isInteger(tail) && 0 <= tail && tail <= 1073741824) && (Number.isInteger(cursor) && 0 <= cursor && cursor <= 1073741824)
+ * @requires ids.every((id) => Number.isInteger(id) && 1 <= id && id <= 1073741824)
+ * @ensures end: result === index + 1 || result <= tail
+ * @ensures last: implies(index + 1 >= tail, result === index + 1)
+ */
 const getNextPage = (index: number, tail: number, ids: number[], cursor: number) =>
   index + 1 >= tail
     ? index + 1
@@ -424,6 +431,11 @@ const ENV_BUCKET_THRESHOLD = 64;
 type BindingBuckets = (Map<string, NBinding> | undefined)[];
 type BindingStore = Map<string, NBinding> | BindingBuckets;
 
+/**
+ * @requires name.length <= 1073741823
+ * @ensures bucket: Number.isInteger(result) && 0 <= result && result <= ENV_BUCKET_MASK
+ * @ensures empty: implies(name === "", result === 0)
+ */
 const hashBindingBucket = (name: string) => {
   const length = name.length;
   if (length === 0) return 0;
@@ -1499,6 +1511,9 @@ const reserveIds = (values: unknown[], size: number) => {
   for (let id = values.length; id <= size; id++) values.push(undefined);
 };
 
+/**
+ * @ensures classes: result === (["proxy", "arguments", "typedArray", "namespace", "string", "error"].includes(objectClass) ? 1 : 0)
+ */
 const isExoticObjectClass = (objectClass: string): number =>
   objectClass !== "ordinary" &&
   objectClass !== "function" &&
@@ -1513,6 +1528,9 @@ const isExoticObjectClass = (objectClass: string): number =>
     ? 1
     : 0;
 
+/**
+ * @ensures kinds: result === (["declarative", "function", "module", "catch"].includes(kind) ? 1 : 0)
+ */
 const isLexicalEnvKind = (kind: string): number =>
   kind === "declarative" || kind === "function" || kind === "module" || kind === "catch" ? 1 : 0;
 

@@ -213,6 +213,11 @@ export const dataDesc = (
 const INT_LIMIT = 1073741824;
 const view = new DataView(new ArrayBuffer(8));
 
+/**
+ * @ensures special: implies(Number.isNaN(number) || number === Infinity || number === -Infinity, result)
+ * @ensures small: implies(Number.isInteger(number) && Math.abs(number) < INT_LIMIT, result)
+ * @ensures limbs: implies(Number.isFinite(number) && Math.abs(number) >= INT_LIMIT, !result)
+ */
 export const hasNoLimbs = (number: number) =>
   !Number.isFinite(number) ||
   Object.is(number, -0) ||
@@ -740,9 +745,18 @@ export const getType = (value: NativeValue): string | undefined => {
 export const isPlain = (value: NativeValue) =>
   typeof value !== "object" || value === null || value instanceof NObj || value instanceof NSym;
 
+/**
+ * @ensures length: implies(key.length === 0 || key.length > 10, result === -1)
+ * @ensures digit: implies(result !== -1, key.charCodeAt(0) >= 48 && key.charCodeAt(0) <= 57)
+ */
 export const getBucket = (key: string) => {
   const length = key.length;
   if (length === 0 || length > 10) return -1;
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= length
+   * @invariant implies(index > 0, key.charCodeAt(0) >= 48 && key.charCodeAt(0) <= 57)
+   * @decreases BigInt(length - index)
+   */
   for (let index = 0; index < length; index++) {
     const unit = key.charCodeAt(index);
     if (unit < 48 || unit > 57) return -1;

@@ -142,6 +142,9 @@ export const expandDefs = (sequent: Sequent, isPragmaExpanded = true): Sequent =
 
 type ExceptSpec = Extract<Expr, { kind: "Except" }>["specs"][number];
 
+/**
+ * @ensures known: result === ["BoxTrue", "BoxFalse", "Diamond", "Actplus", "Leadsto", "Cdot"].includes(builtin)
+ */
 const isTemporalBuiltin = (builtin: string) =>
   builtin === "BoxTrue" ||
   builtin === "BoxFalse" ||

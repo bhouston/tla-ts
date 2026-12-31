@@ -14,6 +14,9 @@ interface OmittedFact {
 
 export type Entry = string | Flattened | OmittedFact;
 
+/**
+ * @ensures digit: implies(variable === "x#7", result === 7)
+ */
 export const getDepth = (variable: string) => Number(variable.slice(variable.lastIndexOf("#") + 1));
 
 export const UNPRIMABLE = "?unprimable";

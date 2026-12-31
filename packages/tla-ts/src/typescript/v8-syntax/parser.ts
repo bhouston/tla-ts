@@ -266,6 +266,9 @@ const VAR_CONTEXT = { StatementListItem: 0, Statement: 1, ForStatement: 2 } as c
 
 const FUNCTION_NAME = { IsStrictReserved: 0, SkipCheck: 1, Unknown: 2 } as const;
 
+/**
+ * @ensures names: result === ["eval", "arguments"].includes(name)
+ */
 const isEvalOrArguments = (name: string) => name === "eval" || name === "arguments";
 
 const MAX_ARGUMENTS = 65526;
@@ -274,29 +277,41 @@ const getFunctionKind = (subKind: number, flags: number) => {
   const isGenerator = (flags & FUNCTION_FLAG.Generator) !== 0;
   const isAsync = (flags & FUNCTION_FLAG.Async) !== 0;
   const kinds = [
-    [
-      [FUNCTION_KIND.NormalFunction, FUNCTION_KIND.AsyncFunction],
-      [FUNCTION_KIND.GeneratorFunction, FUNCTION_KIND.AsyncGeneratorFunction],
-    ],
-    [
-      [FUNCTION_KIND.ConciseMethod, FUNCTION_KIND.AsyncConciseMethod],
-      [FUNCTION_KIND.ConciseGeneratorMethod, FUNCTION_KIND.AsyncConciseGeneratorMethod],
-    ],
-    [
-      [FUNCTION_KIND.StaticConciseMethod, FUNCTION_KIND.StaticAsyncConciseMethod],
-      [FUNCTION_KIND.StaticConciseGeneratorMethod, FUNCTION_KIND.StaticAsyncConciseGeneratorMethod],
-    ],
+    FUNCTION_KIND.NormalFunction,
+    FUNCTION_KIND.AsyncFunction,
+    FUNCTION_KIND.GeneratorFunction,
+    FUNCTION_KIND.AsyncGeneratorFunction,
+    FUNCTION_KIND.ConciseMethod,
+    FUNCTION_KIND.AsyncConciseMethod,
+    FUNCTION_KIND.ConciseGeneratorMethod,
+    FUNCTION_KIND.AsyncConciseGeneratorMethod,
+    FUNCTION_KIND.StaticConciseMethod,
+    FUNCTION_KIND.StaticAsyncConciseMethod,
+    FUNCTION_KIND.StaticConciseGeneratorMethod,
+    FUNCTION_KIND.StaticAsyncConciseGeneratorMethod,
   ];
-  return kinds[subKind][isGenerator ? 1 : 0][isAsync ? 1 : 0];
+  return kinds[4 * subKind + (isGenerator ? 2 : 0) + (isAsync ? 1 : 0)];
 };
 
 // The line, from 1, of a position in a source, as V8 counts lines, or 0 for no position.
+/**
+ * @requires Number.isInteger(position)
+ * @ensures none: implies(position < 0, result === 0)
+ * @ensures first: implies(position >= 0, result >= 1 && result <= position + 1 && result <= source.length + 1)
+ * @ensures start: implies(position === 0, result === 1)
+ */
 const getLine = (source: string, position: number) => {
   if (position < 0) return 0;
   let line = 1;
+  /**
+   * @invariant 0 <= index && index <= source.length && index <= position
+   * @invariant Number.isInteger(line) && 1 <= line && line <= index + 1
+   * @decreases source.length - index
+   */
   for (let index = 0; index < position && index < source.length; index += 1) {
     const code = source.charCodeAt(index);
-    if (code === 0x0d && source.charCodeAt(index + 1) === 0x0a) continue;
+    if (index + 1 < source.length && code === 0x0d && source.charCodeAt(index + 1) === 0x0a)
+      continue;
     if (isLineTerminator(code)) line += 1;
   }
   return line;

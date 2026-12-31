@@ -2,6 +2,11 @@ const STACK_DEPTH = 2048;
 const MAX_STAR_EXPORTS = 256;
 const NO_TEMPLATE = 65535;
 
+/**
+ * @requires character.length === 1
+ * @ensures unit: Number.isInteger(result) && 0 <= result && result <= 0xffff
+ * @ensures same: result === character.charCodeAt(0)
+ */
 const code = (character: string) => character.charCodeAt(0);
 
 const getTable = (isIn: (byte: number) => boolean) => {
@@ -10,6 +15,10 @@ const getTable = (isIn: (byte: number) => boolean) => {
   return table;
 };
 
+/**
+ * @requires (Number.isInteger(byte) && 0 <= byte && byte <= 255)
+ * @ensures ascii: result === (("A".charCodeAt(0) <= byte && byte <= "Z".charCodeAt(0)) || ("a".charCodeAt(0) <= byte && byte <= "z".charCodeAt(0)))
+ */
 const isLetter = (byte: number) => (byte >= 97 && byte <= 122) || (byte >= 65 && byte <= 90);
 
 const PUNCTUATORS = getTable(
@@ -101,6 +110,13 @@ const SIMPLE_ESCAPES = new Map([
   [code('"'), code('"')],
 ]);
 
+/**
+ * @requires Number.isInteger(byte) && 0 <= byte && byte <= 0xffff
+ * @ensures range: -1 <= result && result <= 15
+ * @ensures decimal: implies(48 <= byte && byte <= 57, result === byte - 48)
+ * @ensures lower: implies(97 <= byte && byte <= 102, result === byte - 87)
+ * @ensures upper: implies(65 <= byte && byte <= 70, result === byte - 55)
+ */
 const getHexDigit = (byte: number) =>
   byte >= code("0") && byte <= code("9")
     ? byte - code("0")

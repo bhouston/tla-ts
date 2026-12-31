@@ -12,6 +12,10 @@ export interface DumpArgument {
   dotFormat: string | undefined;
 }
 
+/**
+ * @ensures extension: result.endsWith(extension) && result.startsWith(path)
+ * @ensures kept: implies(path.endsWith(extension), result === path)
+ */
 const getDumpPath = (path: string, extension: string) =>
   path.endsWith(extension) ? path : `${path}${extension}`;
 

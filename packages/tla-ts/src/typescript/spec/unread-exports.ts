@@ -11,9 +11,15 @@ export const UNREAD_DEFINITION = {
   ELSE N("Cannot access '") \o name \o N("' before initialization")`,
 };
 
+/**
+ * @ensures call: result.startsWith("process.getBuiltinModule(") && result.endsWith(")")
+ */
 const getUnreadCall = (id: string, key: string) =>
   `process.getBuiltinModule(${JSON.stringify(`tla-ts:unmodeled:${id}.${key}`)})`;
 
+/**
+ * @ensures getter: result.startsWith("get " + key + "()") && result.endsWith("}")
+ */
 export const getUnreadGetter = (id: string, key: string) =>
   `get ${key}() { return ${getUnreadCall(id, key)}; }`;
 
@@ -30,6 +36,9 @@ export const getUnreadDescriptor = (id: string, keys: readonly string[]) =>
     return { get: stop, set: stop, enumerable: true, configurable: true };
   }`;
 
+/**
+ * @ensures some: implies(result, text.length > 0)
+ */
 export const hasUnreadDescriptor = (text: string) =>
   text.includes(`getBuiltinModule("${UNREAD_MEMBER}`);
 

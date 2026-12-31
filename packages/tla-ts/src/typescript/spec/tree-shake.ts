@@ -1020,9 +1020,16 @@ const isTruthyAbstract = (v: AbstractVal): boolean | undefined => {
   }
 };
 
+/**
+ * @ensures parts: result.includes("_") && result.length >= 3 && result.length <= 15
+ */
 const hashFnv1a = (str: string): string => {
   let h1 = 0x811c9dc5;
   let h2 = 0x9e3779b9;
+  /**
+   * @invariant Number.isInteger(i) && 0 <= i && i <= str.length && Number.isInteger(h1) && Number.isInteger(h2) && -2147483648 <= h1 && h1 <= 4294967295 && -2147483648 <= h2 && h2 <= 4294967295
+   * @decreases BigInt(str.length - i)
+   */
   for (let i = 0; i < str.length; i++) {
     const c = str.charCodeAt(i);
     h1 ^= c;

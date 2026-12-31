@@ -261,8 +261,14 @@ const TIPS = [
   "When using more than one worker, the reported depth might differ across runs. For small models, use a single worker. For large models, the diameter will almost always appear deterministic.",
 ];
 
+/**
+ * @ensures word: result.includes(word) && result.startsWith("\u001b[") && result.endsWith("m")
+ */
 export const getBold = (word: string) => `\u001b[1m${word}\u001b[0m`;
 
+/**
+ * @ensures word: result.includes(word) && result.startsWith("\u001b[") && result.endsWith("m")
+ */
 const getItalic = (word: string) => `\u001b[3m${word}\u001b[0m`;
 
 const isDashArgument = (argument: UsageArgument) =>

@@ -81,6 +81,10 @@ const getUnion = (first: string[], second: string[]) => [
   ...second.filter((name, index) => !first.includes(name) && second.indexOf(name) === index),
 ];
 
+/**
+ * @ensures apart: implies(first.length === 0 || second.length === 0, result)
+ * @ensures shared: implies(result && first.length > 0 && second.length > 0, first[0] !== second[0])
+ */
 const isDisjoint = (first: string[], second: string[]) =>
   !second.some((name) => first.includes(name));
 

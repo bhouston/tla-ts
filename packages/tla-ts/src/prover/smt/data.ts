@@ -77,6 +77,9 @@ export interface CollectState {
   anonymous: Map<string, number>;
 }
 
+/**
+ * @ensures comment: result.startsWith(";") && result.includes(name)
+ */
 const getOmittedDeclaration = (name: string) =>
   `; omitted declaration of 'TLA__${name}' (second-order)`;
 

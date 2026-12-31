@@ -366,6 +366,11 @@ const createJavaHashtable = (): JavaHashtable => ({
   threshold: 8,
 });
 
+/**
+ * @numeric int
+ * @requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647) && (Number.isInteger(length) && 0 <= length && length <= 1073741824) && length > 0
+ * @ensures inside: Number.isInteger(result) && 0 <= result && result < length
+ */
 const getBucketIndex = (hash: number, length: number) => (hash & 0x7fffffff) % length;
 
 const rehash = (table: JavaHashtable) => {

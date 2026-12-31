@@ -178,6 +178,9 @@ export const listNothing = () => [];
 
 const HOST_CONSTANTS: readonly Key[] = ["name", "length", Symbol.toStringTag];
 
+/**
+ * @ensures zero: implies(key === "-0" || key === "0", result)
+ */
 const isNumericKey = (key: string) => key === "-0" || String(Number(key)) === key;
 
 /** Makes an empty heap. The caller sets node to what it evaluates, for an error to name. */

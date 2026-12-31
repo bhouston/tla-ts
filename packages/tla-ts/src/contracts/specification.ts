@@ -44,6 +44,9 @@ export interface Specification {
   actions: readonly Action[];
 }
 
+/**
+ * @ensures none: implies(terms.length === 0, result === "")
+ */
 export const joinTerms = (operator: "/\\" | "\\/", terms: readonly string[]) =>
   terms.map((term) => `\n  ${operator} ${term.replaceAll("\n", "\n     ")}`).join("");
 

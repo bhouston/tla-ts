@@ -3,7 +3,7 @@ import type { MessageName } from "./messages"; // Ported from V8 src/parsing/sca
 // V8's order, which the parser's range checks rely on, and the errors and octal positions that it
 // records as it scans.
 
-export const TOKEN = {
+export const TOKEN = Object.freeze({
   TemplateSpan: 0,
   TemplateTail: 1,
   Period: 2,
@@ -124,7 +124,7 @@ export const TOKEN = {
   Whitespace: 117,
   Uninitialized: 118,
   RegExpLiteral: 119,
-} as const;
+} as const);
 
 const TOKEN_STRINGS = [
   undefined,
@@ -283,28 +283,91 @@ const BINARY_PRECEDENCES = new Map<number, number>([
 export const getPrecedence = (token: number, isInAccepted: boolean) =>
   token === TOKEN.In && !isInAccepted ? 0 : (BINARY_PRECEDENCES.get(token) ?? 0);
 
+/**
+ * @ensures inside: result === (low <= token && token <= high)
+ */
 const isInRange = (token: number, low: number, high: number) => token >= low && token <= high;
 
+/**
+ * @requires Number.isInteger(token)
+ * @ensures names: result === (token === TOKEN.Identifier || token === TOKEN.Get || token === TOKEN.Set || token === TOKEN.Using || token === TOKEN.Of || token === TOKEN.Accessor || token === TOKEN.Async || token === TOKEN.Await || token === TOKEN.Yield || token === TOKEN.Let || token === TOKEN.Static || token === TOKEN.FutureStrictReservedWord || token === TOKEN.EscapedStrictReservedWord)
+ */
 export const isAnyIdentifier = (token: number) =>
   isInRange(token, TOKEN.Identifier, TOKEN.EscapedStrictReservedWord);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures reserved: result === (token === TOKEN.Yield || token === TOKEN.Let || token === TOKEN.Static || token === TOKEN.FutureStrictReservedWord || token === TOKEN.EscapedStrictReservedWord)
+ */
 export const isStrictReservedWord = (token: number) =>
   isInRange(token, TOKEN.Yield, TOKEN.EscapedStrictReservedWord);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures literals: result === (token === TOKEN.NullLiteral || token === TOKEN.TrueLiteral || token === TOKEN.FalseLiteral || token === TOKEN.Number || token === TOKEN.Smi || token === TOKEN.BigInt || token === TOKEN.String)
+ */
 export const isLiteral = (token: number) => isInRange(token, TOKEN.NullLiteral, TOKEN.String);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures accesses: result === (token === TOKEN.TemplateSpan || token === TOKEN.TemplateTail || token === TOKEN.Period || token === TOKEN.LeftBracket)
+ */
 export const isMember = (token: number) => isInRange(token, TOKEN.TemplateSpan, TOKEN.LeftBracket);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures accesses: result === (token === TOKEN.Period || token === TOKEN.LeftBracket)
+ */
 export const isProperty = (token: number) => isInRange(token, TOKEN.Period, TOKEN.LeftBracket);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures accesses: result === (token === TOKEN.TemplateSpan || token === TOKEN.TemplateTail || token === TOKEN.Period || token === TOKEN.LeftBracket || token === TOKEN.QuestionPeriod || token === TOKEN.LeftParen)
+ */
 export const isPropertyOrCall = (token: number) =>
   isInRange(token, TOKEN.TemplateSpan, TOKEN.LeftParen);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures operators: result === (token === TOKEN.Arrow || token === TOKEN.Init || token === TOKEN.Assign || token === TOKEN.AssignNullish || token === TOKEN.AssignOr || token === TOKEN.AssignAnd || token === TOKEN.AssignBitOr || token === TOKEN.AssignBitXor || token === TOKEN.AssignBitAnd || token === TOKEN.AssignShl || token === TOKEN.AssignSar || token === TOKEN.AssignShr || token === TOKEN.AssignMul || token === TOKEN.AssignDiv || token === TOKEN.AssignMod || token === TOKEN.AssignExp || token === TOKEN.AssignAdd || token === TOKEN.AssignSub)
+ */
 export const isArrowOrAssignmentOp = (token: number) =>
   isInRange(token, TOKEN.Arrow, TOKEN.AssignSub);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures operators: result === (token === TOKEN.AssignNullish || token === TOKEN.AssignOr || token === TOKEN.AssignAnd)
+ */
 export const isLogicalAssignmentOp = (token: number) =>
   isInRange(token, TOKEN.AssignNullish, TOKEN.AssignAnd);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures ends: result === (token === TOKEN.Semicolon || token === TOKEN.RightBrace || token === TOKEN.Eos)
+ */
 export const isAutoSemicolon = (token: number) => isInRange(token, TOKEN.Semicolon, TOKEN.Eos);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures callees: result === (token === TOKEN.Super || token === TOKEN.Identifier || token === TOKEN.Get || token === TOKEN.Set || token === TOKEN.Using || token === TOKEN.Of || token === TOKEN.Accessor || token === TOKEN.Async || token === TOKEN.Await || token === TOKEN.Yield || token === TOKEN.Let || token === TOKEN.Static || token === TOKEN.FutureStrictReservedWord || token === TOKEN.EscapedStrictReservedWord)
+ */
 export const isCallable = (token: number) =>
   isInRange(token, TOKEN.Super, TOKEN.EscapedStrictReservedWord);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures operators: result === (token === TOKEN.Add || token === TOKEN.Sub || token === TOKEN.Not || token === TOKEN.BitNot || token === TOKEN.Delete || token === TOKEN.TypeOf || token === TOKEN.Void)
+ */
 export const isUnaryOp = (token: number) => isInRange(token, TOKEN.Add, TOKEN.Void);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures operators: result === (token === TOKEN.Inc || token === TOKEN.Dec)
+ */
 export const isCountOp = (token: number) => isInRange(token, TOKEN.Inc, TOKEN.Dec);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures operators: result === (token === TOKEN.Add || token === TOKEN.Sub || token === TOKEN.Not || token === TOKEN.BitNot || token === TOKEN.Delete || token === TOKEN.TypeOf || token === TOKEN.Void || token === TOKEN.Inc || token === TOKEN.Dec)
+ */
 export const isUnaryOrCountOp = (token: number) => isInRange(token, TOKEN.Add, TOKEN.Dec);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures operators: result === (token === TOKEN.Eq || token === TOKEN.EqStrict || token === TOKEN.NotEq || token === TOKEN.NotEqStrict || token === TOKEN.LessThan || token === TOKEN.GreaterThan || token === TOKEN.LessThanEq || token === TOKEN.GreaterThanEq || token === TOKEN.InstanceOf || token === TOKEN.In)
+ */
 export const isCompareOp = (token: number) => isInRange(token, TOKEN.Eq, TOKEN.In);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures words: result === (token === TOKEN.Delete || token === TOKEN.TypeOf || token === TOKEN.Void || token === TOKEN.InstanceOf || token === TOKEN.In || token === TOKEN.Break || token === TOKEN.Case || token === TOKEN.Catch || token === TOKEN.Continue || token === TOKEN.Debugger || token === TOKEN.Default || token === TOKEN.Do || token === TOKEN.Else || token === TOKEN.Finally || token === TOKEN.For || token === TOKEN.Function || token === TOKEN.If || token === TOKEN.New || token === TOKEN.Return || token === TOKEN.Switch || token === TOKEN.Throw || token === TOKEN.Try || token === TOKEN.Var || token === TOKEN.While || token === TOKEN.With || token === TOKEN.This || token === TOKEN.NullLiteral || token === TOKEN.TrueLiteral || token === TOKEN.FalseLiteral || token === TOKEN.Super || token === TOKEN.Get || token === TOKEN.Set || token === TOKEN.Using || token === TOKEN.Of || token === TOKEN.Accessor || token === TOKEN.Async || token === TOKEN.Await || token === TOKEN.Yield || token === TOKEN.Let || token === TOKEN.Static || token === TOKEN.Enum || token === TOKEN.Class || token === TOKEN.Const || token === TOKEN.Export || token === TOKEN.Extends || token === TOKEN.Import)
+ */
 const isKeyword = (token: number) =>
   isInRange(token, TOKEN.Delete, TOKEN.Void) ||
   isInRange(token, TOKEN.InstanceOf, TOKEN.This) ||
@@ -312,9 +375,21 @@ const isKeyword = (token: number) =>
   token === TOKEN.Super ||
   isInRange(token, TOKEN.Get, TOKEN.Static) ||
   isInRange(token, TOKEN.Enum, TOKEN.Import);
+/**
+ * @requires Number.isInteger(token)
+ * @ensures names: result === (token === TOKEN.Identifier || token === TOKEN.Get || token === TOKEN.Set || token === TOKEN.Using || token === TOKEN.Of || token === TOKEN.Accessor || token === TOKEN.Async || token === TOKEN.Await || token === TOKEN.Yield || token === TOKEN.Let || token === TOKEN.Static || token === TOKEN.FutureStrictReservedWord || token === TOKEN.EscapedStrictReservedWord || token === TOKEN.EscapedKeyword || token === TOKEN.Delete || token === TOKEN.TypeOf || token === TOKEN.Void || token === TOKEN.InstanceOf || token === TOKEN.In || token === TOKEN.Break || token === TOKEN.Case || token === TOKEN.Catch || token === TOKEN.Continue || token === TOKEN.Debugger || token === TOKEN.Default || token === TOKEN.Do || token === TOKEN.Else || token === TOKEN.Finally || token === TOKEN.For || token === TOKEN.Function || token === TOKEN.If || token === TOKEN.New || token === TOKEN.Return || token === TOKEN.Switch || token === TOKEN.Throw || token === TOKEN.Try || token === TOKEN.Var || token === TOKEN.While || token === TOKEN.With || token === TOKEN.This || token === TOKEN.NullLiteral || token === TOKEN.TrueLiteral || token === TOKEN.FalseLiteral || token === TOKEN.Super || token === TOKEN.Enum || token === TOKEN.Class || token === TOKEN.Const || token === TOKEN.Export || token === TOKEN.Extends || token === TOKEN.Import)
+ */
 export const isPropertyName = (token: number) =>
   isAnyIdentifier(token) || token === TOKEN.EscapedKeyword || isKeyword(token);
 
+/**
+ * @requires Number.isInteger(token)
+ * @ensures names: implies(result, token >= TOKEN.Identifier && token <= TOKEN.EscapedStrictReservedWord)
+ * @ensures strict: implies(isStrict && (token === TOKEN.Yield || token === TOKEN.Let || token === TOKEN.Static || token === TOKEN.FutureStrictReservedWord || token === TOKEN.EscapedStrictReservedWord), !result)
+ * @ensures await: implies(token === TOKEN.Await, result === !isAwaitDisallowed)
+ * @ensures yield: implies(token === TOKEN.Yield, result === (!isGenerator && !isStrict))
+ * @ensures sloppy: implies(token >= TOKEN.Identifier && token <= TOKEN.EscapedStrictReservedWord && !isStrict && !isGenerator && !isAwaitDisallowed, result)
+ */
 export const isValidIdentifier = (
   token: number,
   isStrict: boolean,
@@ -424,10 +499,34 @@ const END_OF_INPUT = -1;
 // V8's invalid code point, which no predicate accepts.
 const INVALID = -2;
 
+/**
+ * @requires Number.isInteger(code)
+ * @ensures characters: result === (("0".charCodeAt(0) <= code && code <= "9".charCodeAt(0)))
+ */
 const isDecimalDigit = (code: number) => code >= 0x30 && code <= 0x39;
+/**
+ * @requires Number.isInteger(code)
+ * @ensures characters: result === (("0".charCodeAt(0) <= code && code <= "7".charCodeAt(0)))
+ */
 const isOctalDigit = (code: number) => code >= 0x30 && code <= 0x37;
+/**
+ * @requires Number.isInteger(code)
+ * @ensures characters: result === (("8".charCodeAt(0) <= code && code <= "9".charCodeAt(0)))
+ */
 const isNonOctalDecimalDigit = (code: number) => code === 0x38 || code === 0x39;
+/**
+ * @requires Number.isInteger(code)
+ * @ensures characters: result === (("0".charCodeAt(0) <= code && code <= "1".charCodeAt(0)))
+ */
 const isBinaryDigit = (code: number) => code === 0x30 || code === 0x31;
+/**
+ * @requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff
+ * @ensures decimal: implies(("0".charCodeAt(0) <= code && code <= "9".charCodeAt(0)), result === code - "0".charCodeAt(0))
+ * @ensures lower: implies(("a".charCodeAt(0) <= code && code <= "f".charCodeAt(0)), result === code - "a".charCodeAt(0) + 10)
+ * @ensures upper: implies(("A".charCodeAt(0) <= code && code <= "F".charCodeAt(0)), result === code - "A".charCodeAt(0) + 10)
+ * @ensures none: (result === -1) === !(("0".charCodeAt(0) <= code && code <= "9".charCodeAt(0)) || ("a".charCodeAt(0) <= code && code <= "f".charCodeAt(0)) || ("A".charCodeAt(0) <= code && code <= "F".charCodeAt(0)))
+ * @ensures range: -1 <= result && result <= 15
+ */
 const getHexValue = (code: number) =>
   isDecimalDigit(code)
     ? code - 0x30
@@ -436,13 +535,26 @@ const getHexValue = (code: number) =>
       : code >= 0x41 && code <= 0x46
         ? code - 0x41 + 10
         : -1;
+/**
+ * @requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff
+ * @ensures digits: result === (("0".charCodeAt(0) <= code && code <= "9".charCodeAt(0)) || ("a".charCodeAt(0) <= code && code <= "f".charCodeAt(0)) || ("A".charCodeAt(0) <= code && code <= "F".charCodeAt(0)))
+ */
 const isHexDigit = (code: number) => getHexValue(code) >= 0;
+/**
+ * @requires Number.isInteger(code)
+ * @ensures characters: result === (("A".charCodeAt(0) <= code && code <= "Z".charCodeAt(0)) || ("a".charCodeAt(0) <= code && code <= "z".charCodeAt(0)) || ("0".charCodeAt(0) <= code && code <= "9".charCodeAt(0)) || code === "$".charCodeAt(0) || code === "_".charCodeAt(0))
+ */
 const isAsciiIdentifier = (code: number) =>
   (code >= 0x61 && code <= 0x7a) ||
   (code >= 0x41 && code <= 0x5a) ||
   isDecimalDigit(code) ||
   code === 0x24 ||
   code === 0x5f;
+/**
+ * @requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff
+ * @ensures lower: !("A".charCodeAt(0) <= result && result <= "Z".charCodeAt(0))
+ * @ensures same: result === code || result - code === "a".charCodeAt(0) - "A".charCodeAt(0)
+ */
 const toLowerAscii = (code: number) => (code >= 0x41 && code <= 0x5a ? code + 0x20 : code);
 
 const ID_START = /\p{ID_Start}/u;
@@ -461,6 +573,9 @@ const isIdentifierPart = (code: number) => {
   return code === 0x200c || code === 0x200d || ID_CONTINUE.test(String.fromCodePoint(code));
 };
 
+/**
+ * @ensures terminators: result === ["\n".charCodeAt(0), "\r".charCodeAt(0), "\u2028".charCodeAt(0), "\u2029".charCodeAt(0)].includes(code)
+ */
 export const isLineTerminator = (code: number) =>
   code === 0x0a || code === 0x0d || code === 0x2028 || code === 0x2029;
 
@@ -475,7 +590,15 @@ const isWhiteSpace = (code: number) =>
 const isWhiteSpaceOrLineTerminator = (code: number) =>
   code >= 0 && (isWhiteSpace(code) || isLineTerminator(code));
 
+/**
+ * @requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff
+ * @ensures lead: result === ((code & 0x1ffc00) === 0xd800)
+ */
 const isLeadSurrogate = (code: number) => code >= 0xd800 && code <= 0xdbff;
+/**
+ * @requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff
+ * @ensures trail: result === ((code & 0x1ffc00) === 0xdc00)
+ */
 const isTrailSurrogate = (code: number) => code >= 0xdc00 && code <= 0xdfff;
 
 // The regular expression flags that V8 reads, by their letter.
@@ -490,8 +613,15 @@ const NUMBER_KIND = {
   DecimalWithLeadingZero: 5,
 } as const;
 
+/**
+ * @ensures kinds: result === (kind === NUMBER_KIND.Decimal || kind === NUMBER_KIND.DecimalWithLeadingZero)
+ */
 const isDecimalNumberKind = (kind: number) =>
   kind === NUMBER_KIND.Decimal || kind === NUMBER_KIND.DecimalWithLeadingZero;
+/**
+ * @requires Number.isInteger(kind) && 0 <= kind && kind <= 5
+ * @ensures noLegacy: result === (kind !== NUMBER_KIND.ImplicitOctal && kind !== NUMBER_KIND.DecimalWithLeadingZero)
+ */
 const isValidBigIntKind = (kind: number) =>
   kind === NUMBER_KIND.Binary ||
   kind === NUMBER_KIND.Octal ||

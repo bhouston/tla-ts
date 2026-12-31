@@ -77,6 +77,10 @@ const FORBIDDEN = new Set(
     .split(" "),
 );
 
+/**
+ * @requires character.length === 1
+ * @ensures ascii: result === ((character.charCodeAt(0) >= 65 && character.charCodeAt(0) <= 90) || (character.charCodeAt(0) >= 97 && character.charCodeAt(0) <= 122))
+ */
 const isLetter = (character: string) => /^[A-Za-z]$/.test(character);
 
 const getCharacterName = (character: string) => {

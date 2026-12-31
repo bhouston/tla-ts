@@ -14,10 +14,19 @@ const JUNCTION_PRECEDENCE = 3;
 
 const PRODUCT = { low: 10, high: 13 };
 
+/**
+ * @ensures quoted: result.startsWith("\"") && result.endsWith("\"") && result.length >= value.length + 2
+ * @ensures empty: implies(value === "", result === "\"\"")
+ */
 export const formatString = (value: string) => {
   const length = value.length;
   let start = 0;
   let escaped = "";
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= length && Number.isInteger(start) && 0 <= start && start <= index
+   * @invariant escaped.length >= start
+   * @decreases BigInt(length - index)
+   */
   for (let index = 0; index < length; index++) {
     const code = value.charCodeAt(index);
     if (code > 34) {

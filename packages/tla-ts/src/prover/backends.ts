@@ -48,6 +48,10 @@ const CVC5_ARGUMENTS = ["--lang", "smt2"];
 
 const ISABELLE_HEAPS = ["Pure", "TLA+", "Options"];
 
+/**
+ * @ensures prefix: polyPath.startsWith(result)
+ * @ensures kept: implies(!polyPath.includes("poly"), result === polyPath)
+ */
 const getIsabelleHome = (polyPath: string) => polyPath.replace(/\/poly\/poly$/, "");
 
 // The commands of tlapm's src/params.ml, which runs a list of them as a pipeline.

@@ -79,8 +79,18 @@ const gotoNextNonSpace = (lines: string[], location: PcalSearchLocation) => {
   return "";
 };
 
+/**
+ * @numeric int
+ * @requires Number.isInteger(column) && 0 <= column && column <= line.length
+ * @ensures range: Number.isInteger(result) && column <= result && result <= line.length
+ * @ensures delimiter: result === line.length || delimiters.includes(line[result])
+ */
 const getNextDelimiter = (line: string, column: number, delimiters: string) => {
   let end = column;
+  /**
+   * @invariant Number.isInteger(end) && column <= end && end <= line.length
+   * @decreases line.length - end
+   */
   while (end < line.length && !delimiters.includes(line[end])) end += 1;
   return end;
 };

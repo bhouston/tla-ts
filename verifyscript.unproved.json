@@ -1,0 +1,716 @@
+{
+  "paths.ts": {
+    "getSlashPath": [
+      "ensures length: result.length === path.length",
+      "ensures same: implies(!path.includes(\"\\\\\"), result === path)"
+    ],
+    "getNativePath": [
+      "ensures length: result.length === path.length",
+      "ensures same: implies(!path.includes(\"/\"), result === path)"
+    ],
+    "splitNodeLines": [
+      "ensures some: result.length >= 1",
+      "ensures single: implies(!text.includes(\"\\n\"), result.length === 1 && result[0] === text)"
+    ],
+    "getParentDirectory": [
+      "requires path.startsWith(\"/\")",
+      "ensures prefix: path.startsWith(result) && result.length >= 1"
+    ],
+    "joinPath": [
+      "requires directory.startsWith(\"/\") && !directory.startsWith(\"//\")",
+      "ensures absolute: result.startsWith(\"/\")",
+      "ensures dots: !result.includes(\"/../\") && !result.includes(\"/./\") && !result.includes(\"//\")"
+    ]
+  },
+  "pretty-print.ts": {
+    "prettyPrintT": ["ensures file: implies(hasUserFile, result === text)"]
+  },
+  "chi-square.ts": {
+    "getRegularizedGammaP": [
+      "requires Number.isInteger(2 * shape) && 1 <= 2 * shape && shape <= 100 && 0 <= value && value <= 1000",
+      "ensures probability: -1e-9 <= result && result <= 1 + 1e-9",
+      "ensures exponential: implies(shape === 1, Math.abs(result - (1 - Math.exp(-value))) <= 1e-12)",
+      "ensures zero: implies(value === 0, result === 0)"
+    ],
+    "getChiSquare": [
+      "requires expected.length === observed.length && expected.length > 0",
+      "ensures one: implies(expected.length === 1 && expected[0] === observed[0] && expected[0] > 0 && expected[0] < 1000000, result === 0)"
+    ]
+  },
+  "lexer.ts": {
+    "isInClass": [
+      "requires Number.isNaN(code) || (Number.isInteger(code) && 0 <= code && code <= 0xffff)",
+      "ensures ascii: implies(result, code < 128)",
+      "ensures none: implies(characterClass === 0, !result)"
+    ],
+    "skipClass": [
+      "requires Number.isInteger(index) && 0 <= index && index <= source.length",
+      "ensures forward: Number.isInteger(result) && index <= result && result <= source.length",
+      "ensures stop: result === source.length || result >= index"
+    ],
+    "matchStep": [
+      "requires Number.isInteger(index) && 0 <= index && index < source.length",
+      "ensures inside: Number.isInteger(result) && result >= 0 && index + result <= source.length",
+      "ensures shortest: result === 0 || result >= 3"
+    ],
+    "matchBasedNumber": [
+      "requires Number.isInteger(index) && 0 <= index && index < source.length",
+      "ensures inside: Number.isInteger(result) && result >= 0 && index + result <= source.length",
+      "ensures shortest: result === 0 || result >= 3"
+    ],
+    "getNumeralValue": [
+      "requires /^[0-9]{1,9}$/.test(text)",
+      "ensures number: result >= 0 && result <= 999999999"
+    ]
+  },
+  "liveness-checker.ts": {
+    "createNodes": [
+      "requires (Number.isInteger(length) && 0 <= length && length <= 1073741824) && length <= 100000",
+      "ensures length: result.length === length",
+      "ensures none: result.every((node) => node === NO_NODE)"
+    ]
+  },
+  "js-tla-canonical.ts": {
+    "areSameEdges": [
+      "ensures length: implies(result, refs.length === edges.length)",
+      "ensures first: implies(result && refs.length > 0, refs[0] === edges[0])"
+    ],
+    "areSameIntegers": [
+      "ensures length: implies(result, left.length === right.length)",
+      "ensures first: implies(result && left.length > 0, left[0] === right[0])"
+    ],
+    "areSameLocated": [
+      "ensures length: implies(result, left.length === right.length)",
+      "ensures ends: implies(result && left.length > 0, left[0] === right[0] && left[left.length - 1] === right[right.length - 1])"
+    ],
+    "countFactorialProduct": [
+      "requires sizes.every((size) => Number.isInteger(size) && 0 <= size && size <= 1000000)",
+      "ensures positive: result >= 1 && Number.isInteger(result)"
+    ],
+    "getCommonSteps": [
+      "numeric int",
+      "requires (Number.isInteger(offset) && 0 <= offset && offset <= 1073741824) && offset + 1 < located.length && Number.isInteger(previousAt) && -1 <= previousAt && previousAt + 1 < located.length",
+      "requires offset + 1 + located[offset + 1] <= located.length && (previousAt === -1 || previousAt + 1 + located[previousAt + 1] <= located.length)",
+      "ensures none: implies(previousAt === -1, result === 0)",
+      "ensures count: Number.isInteger(result) && result >= 0"
+    ],
+    "compareSteps": [
+      "requires (Number.isInteger(left) && 0 <= left && left <= 1073741824) && (Number.isInteger(right) && 0 <= right && right <= 1073741824) && left + 1 < located.length && right + 1 < located.length",
+      "requires 0 <= located[left + 1] && left + 2 + located[left + 1] <= located.length && 0 <= located[right + 1] && right + 2 + located[right + 1] <= located.length",
+      "ensures same: implies(left === right, result === 0)"
+    ]
+  },
+  "parser.ts": {
+    "isPrefixName": ["ensures minus: implies(text === \"-\", !result)"],
+    "isOperatorName": [
+      "ensures negative: implies(text === \"-.\", result)",
+      "ensures word: implies(text === \"x\" || text === \"\", !result)"
+    ]
+  },
+  "tlc/action-graph.ts": {
+    "roundHalfUp": [
+      "requires 0 <= weight && weight <= 1000",
+      "ensures near: Math.abs(result - weight) <= 0.0051"
+    ]
+  },
+  "tlc/messages.ts": {
+    "formatInnerMessage": ["ensures plain: implies(!isTool, result === text)"]
+  },
+  "tlc/order.ts": {
+    "getCanonicalName": [
+      "ensures word: implies(name.length > 0 && name[0] >= \"a\" && name[0] <= \"z\", result === name)"
+    ],
+    "getHashtableCapacity": [
+      "requires (Number.isInteger(count) && 0 <= count && count <= 1073741824)",
+      "ensures room: result * 0.75 >= count",
+      "ensures least: result >= 11 && Number.isInteger(result)"
+    ]
+  },
+  "tlc/summary.ts": {
+    "roundUp": [
+      "requires /^[0-9.]*$/.test(digits)",
+      "ensures longer: result.length >= digits.length && result.length <= digits.length + 1"
+    ],
+    "toJavaString": [
+      "requires Number.isFinite(value) && value !== 0",
+      "ensures sign: result.startsWith(\"-\") === (value < 0)",
+      "ensures point: result.includes(\".\")",
+      "ensures scientific: result.includes(\"E\") === (Math.abs(value) < 0.001 || Math.abs(value) >= 10000000)"
+    ],
+    "getActualProbability": [
+      "requires 1n <= distance && distance <= 18446744073709551616n",
+      "ensures probability: 0 < result && result <= 1",
+      "ensures one: implies(distance === 1n, result === 1)"
+    ]
+  },
+  "tlc/trace-spec.ts": {
+    "splitLines": [
+      "ensures some: result.length >= 1",
+      "ensures last: result.length === 1 || result[result.length - 1] !== \"\""
+    ],
+    "indent": [
+      "requires Number.isInteger(depth) && 0 <= depth && depth <= 1000",
+      "ensures none: result.startsWith(INDENT.repeat(depth))"
+    ]
+  },
+  "values.ts": {
+    "decodeCodeUnits": [
+      "requires elements.every((unit) => Number.isInteger(unit) && 0 <= unit && unit <= 0xffff)",
+      "ensures length: result.length === elements.length"
+    ],
+    "getIntervalSize": [
+      "requires (Number.isInteger(low) && -2147483648 <= low && low <= 2147483647) && (Number.isInteger(high) && -2147483648 <= high && high <= 2147483647) && high - low < 2147483647",
+      "ensures empty: implies(low > high, result === 0)",
+      "ensures size: implies(low <= high, low + result - 1 === high)"
+    ],
+    "compareStrings": ["ensures same: implies(left === right, result === 0)"],
+    "advanceCombination": [
+      "numeric int",
+      "requires (Number.isInteger(length) && 0 <= length && length <= 1073741824) && indices.length <= length && length <= 1000000",
+      "requires forall(0, indices.length, (at) => Number.isInteger(indices[at]) && at <= indices[at] && indices[at] <= length - indices.length + at)",
+      "ensures length: indices.length === old(indices.length)",
+      "ensures last: implies(!result, forall(0, indices.length, (at) => indices[at] === length - indices.length + at))"
+    ],
+    "retreatCombination": [
+      "requires (Number.isInteger(length) && 0 <= length && length <= 1073741824) && indices.length <= length && length <= 1000000",
+      "requires forall(0, indices.length, (at) => Number.isInteger(indices[at]) && at <= indices[at] && indices[at] <= length - indices.length + at)",
+      "ensures none: implies(indices.length === 0, !result)"
+    ],
+    "areSameEdges": [
+      "numeric int",
+      "requires 0 <= slot && EDGE_STARTS + slot + 1 < left.length && EDGE_STARTS + slot + 1 < right.length",
+      "requires 0 <= left[EDGE_STARTS + slot] && left[EDGE_STARTS + slot] <= left[EDGE_STARTS + slot + 1] && left[EDGE_STARTS + slot + 1] <= left.length",
+      "requires 0 <= right[EDGE_STARTS + slot] && right[EDGE_STARTS + slot] <= right[EDGE_STARTS + slot + 1] && right[EDGE_STARTS + slot + 1] <= right.length",
+      "ensures count: implies(result, left[EDGE_STARTS + slot + 1] - left[EDGE_STARTS + slot] === right[EDGE_STARTS + slot + 1] - right[EDGE_STARTS + slot])",
+      "ensures same: implies(result, forall(0, left[EDGE_STARTS + slot + 1] - left[EDGE_STARTS + slot], (at) => left[left[EDGE_STARTS + slot] + at] === right[right[EDGE_STARTS + slot] + at]))"
+    ],
+    "hasClassBits": [
+      "numeric int",
+      "requires edges.length >= EDGE_STARTS",
+      "ensures some: result === !forall(PROMISE_BITS, CLOCK_BITS, (at) => edges[at] === 0)"
+    ],
+    "hasClockBits": [
+      "numeric int",
+      "requires edges.length >= EDGE_STARTS",
+      "ensures some: result === !forall(CLOCK_BITS, EDGE_STARTS, (at) => edges[at] === 0)"
+    ],
+    "hasRejectionBits": [
+      "numeric int",
+      "requires edges.length >= EDGE_STARTS",
+      "ensures some: result === !forall(REJECTION_BITS, CLOCK_BITS, (at) => edges[at] === 0)"
+    ]
+  },
+  "tlc/random.ts": {
+    "getPrimeFactors": [
+      "requires Number.isInteger(value) && 1 <= value && value <= 2147483647",
+      "ensures factors: result.every((factor) => Number.isInteger(factor) && factor >= 2)",
+      "ensures one: implies(value === 1, result.length === 0)"
+    ]
+  },
+  "tlc/value-stream.ts": {
+    "getInnerDepth": [
+      "requires Number.isInteger(depth) && depth <= 1000000",
+      "ensures next: result === -1 || result === depth + 1",
+      "ensures outside: implies(depth < 0, result === -1)"
+    ]
+  },
+  "obligations/action.ts": {
+    "getOcamlHash": [
+      "ensures range: Number.isInteger(result) && 0 <= result && result <= 0x3fffffff"
+    ]
+  },
+  "obligations/format.ts": {
+    "getSpaces": [
+      "requires (Number.isInteger(n) && 0 <= n && n <= 1073741824) && n <= 100000",
+      "ensures length: result.length === n"
+    ],
+    "getLength": ["ensures ascii: implies(result === 0, text.length === 0)"]
+  },
+  "pcal/parse.ts": {
+    "getUnion": [
+      "ensures all: result.length >= first.length && result.length <= first.length + second.length"
+    ]
+  },
+  "prover/backends.ts": {
+    "isBackend": ["ensures known: implies(result, prover !== \"\")"]
+  },
+  "prover/isabelle/encode.ts": {
+    "cook": [
+      "requires /^[\\w!#$%&'()*+./:<=>?@\\[\\\\\\]^|~-]*$/.test(name)",
+      "ensures prefix: result.startsWith(\"is\") && result.length > 2"
+    ]
+  },
+  "prover/prep/methods.ts": {
+    "parseOcamlFloat": ["ensures blank: implies(text === \"\", result === undefined)"]
+  },
+  "prover/smt/axioms.ts": {
+    "getIntegers": [
+      "requires (Number.isInteger(count) && 0 <= count && count <= 1073741824) && count <= 100000",
+      "ensures count: result.length === count"
+    ],
+    "getFieldKeys": ["ensures count: result.length === fields.length"],
+    "getNumeral": [
+      "requires (Number.isInteger(value) && 0 <= value && value <= 1073741824)",
+      "ensures arithmetic: implies(isArithmetic, result.startsWith(\"(\") && result.endsWith(\")\") && result.includes(String(value)))"
+    ]
+  },
+  "prover/smt/format.ts": {
+    "declare": [
+      "requires (Number.isInteger(arity) && 0 <= arity && arity <= 1073741824) && arity <= 100000",
+      "ensures command: result.startsWith(\"(declare-fun \") && result.endsWith(\")\") && result.includes(symbol)"
+    ],
+    "getNames": [
+      "requires (Number.isInteger(count) && 0 <= count && count <= 1073741824) && count <= 100000",
+      "ensures count: result.length === count",
+      "ensures prefix: result.every((name) => name.startsWith(prefix))"
+    ],
+    "formatLabel": [
+      "ensures plain: implies(!label.includes(\"|\") && !label.includes(\"\\\\\"), result === label)"
+    ],
+    "getHexCode": [
+      "requires character.length === 1",
+      "ensures length: 1 <= result.length && result.length <= 4"
+    ],
+    "getVariableSort": ["ensures none: implies(!variable.includes(\"#\"), result === undefined)"],
+    "replaceToken": [
+      "requires token.length > 0",
+      "ensures none: implies(!text.includes(token), result === text)"
+    ]
+  },
+  "prover/smt/data.ts": {
+    "getLiteralNames": [
+      "requires (Number.isInteger(count) && 0 <= count && count <= 1073741824) && count <= 100000",
+      "ensures count: result.length === count"
+    ],
+    "parseTrailingNonNegInt": [
+      "requires (Number.isInteger(prefixLen) && 0 <= prefixLen && prefixLen <= 1073741824)",
+      "ensures none: implies(name.length <= prefixLen, result === -1)",
+      "ensures number: result === -1 || result >= 0"
+    ]
+  },
+  "prover/smt/rewrite.ts": {
+    "getSorts": [
+      "requires (Number.isInteger(count) && 0 <= count && count <= 1073741824) && count <= 100000",
+      "ensures count: result.length === count + free.length"
+    ]
+  },
+  "sany/xml.ts": {
+    "splitLines": ["ensures last: result.length === 0 || result[result.length - 1] !== \"\""],
+    "escapeXml": [
+      "ensures brackets: !result.includes(\"<\") && !result.includes(\">\")",
+      "ensures word: implies(/^\\w*$/.test(text), result === text)"
+    ]
+  },
+  "step-engine/native-heap.ts": {
+    "areSameLocations": [
+      "ensures none: implies(left === undefined && right === undefined, result)",
+      "ensures length: implies(result && left !== undefined && right !== undefined, left?.length === right?.length)"
+    ],
+    "compareIndexKeys": [
+      "ensures same: implies(left === right, result === 0 || Number.isNaN(result))"
+    ],
+    "areSameSlotEdges": [
+      "numeric int",
+      "requires 0 <= slot && EDGE_STARTS + slot + 1 < left.length && EDGE_STARTS + slot + 1 < right.length",
+      "requires 0 <= left[EDGE_STARTS + slot] && left[EDGE_STARTS + slot] <= left[EDGE_STARTS + slot + 1] && left[EDGE_STARTS + slot + 1] <= left.length",
+      "requires 0 <= right[EDGE_STARTS + slot] && right[EDGE_STARTS + slot] <= right[EDGE_STARTS + slot + 1] && right[EDGE_STARTS + slot + 1] <= right.length",
+      "ensures count: implies(result, left[EDGE_STARTS + slot + 1] - left[EDGE_STARTS + slot] === right[EDGE_STARTS + slot + 1] - right[EDGE_STARTS + slot])",
+      "ensures same: implies(result, forall(0, left[EDGE_STARTS + slot + 1] - left[EDGE_STARTS + slot], (at) => left[left[EDGE_STARTS + slot] + at] === right[right[EDGE_STARTS + slot] + at]))"
+    ]
+  },
+  "typescript/spec/cjs-lexer.ts": {
+    "at": ["ensures outside: implies(index < 0 || index >= end, result === 0)"]
+  },
+  "typescript/spec/code-store.ts": {
+    "isWordName": ["ensures short: implies(text.length <= 1, result)"]
+  },
+  "typescript/spec/tags.ts": {
+    "isOneTypoApart": [
+      "ensures length: implies(result, Math.abs(name.length - other.length) <= 1)",
+      "ensures same: implies(name === other, !result)"
+    ]
+  },
+  "typescript/spec/units.ts": {
+    "getUnitsOf": ["ensures empty: implies(text === \"\", result === \"<<>>\")"]
+  },
+  "typed-tier.ts": {
+    "isNumericTypeKind": ["ensures kinds: result === (kind === \"Int\" || kind === \"Str\")"],
+    "getRankOrder": [
+      "requires ranks.length <= 1000000",
+      "requires forall(0, ranks.length, (at) => 0 <= ranks[at] && ranks[at] < ranks.length)",
+      "ensures length: result.length === ranks.length"
+    ]
+  },
+  "cli/tlapm.ts": {
+    "isImplicit": [
+      "ensures relative: implies(path.startsWith(\"./\") || path.startsWith(\"../\"), !result)"
+    ]
+  },
+  "cli/tlc.ts": {
+    "resolveJavaPath": ["ensures parts: result.startsWith(directory) && result.endsWith(name)"]
+  },
+  "js-tla-native.ts": {
+    "getCanonicalInteger": [
+      "requires units.every((unit) => Number.isInteger(unit) && 0 <= unit && unit <= 0xffff)",
+      "ensures empty: implies(units.length === 0, result === undefined)"
+    ],
+    "getBinaryExponent": [
+      "requires 0 < magnitude && magnitude <= 1000000",
+      "ensures whole: Number.isInteger(result)"
+    ]
+  },
+  "cli/typescript.ts": {
+    "getGithubProperty": [
+      "ensures separators: !result.includes(\"\\n\") && !result.includes(\":\") && !result.includes(\",\")"
+    ]
+  },
+  "typescript/spec/frame.ts": {
+    "getKindSet": ["ensures braces: result.startsWith(\"{\") && result.endsWith(\"}\")"],
+    "isFieldName": [
+      "requires !key.startsWith(\"WF_\") && !key.startsWith(\"SF_\")",
+      "ensures word: implies(result, key.length > 0)",
+      "ensures keyword: implies(key === \"IF\" || key === \"CASE\" || key === \"LET\", !result)"
+    ]
+  },
+  "typescript/spec/model.ts": {
+    "getRelativePath": ["ensures same: implies(!directory.includes(\"/\"), result === path)"]
+  },
+  "typescript/spec/proof-tuples.ts": {
+    "getNames": [
+      "requires (Number.isInteger(size) && 0 <= size && size <= 1073741824) && size <= 100000",
+      "ensures count: result.length === size"
+    ]
+  },
+  "typescript/spec/resolve.ts": {
+    "parseNodeOptionsEnvVar": ["ensures none: implies(nodeOptions === \"\", result.length === 0)"]
+  },
+  "step-engine/native-ops.ts": {
+    "getPieceCount": [
+      "numeric int",
+      "ensures units: implies(separator === \"\", result === text.length)",
+      "ensures count: Number.isInteger(result) && 0 <= result && result <= text.length + 1"
+    ]
+  },
+  "typed-tier-runtime.ts": {
+    "advanceOdometer": [
+      "requires Number.isInteger(base) && 1 <= base && base <= 1000000",
+      "requires forall(0, positions.length, (at) => 0 <= positions[at] && positions[at] < base)",
+      "ensures range: forall(0, positions.length, (at) => 0 <= positions[at] && positions[at] < base)",
+      "ensures wrapped: implies(!result, forall(0, positions.length, (at) => positions[at] === 0))"
+    ],
+    "countBits": [
+      "numeric int",
+      "requires (Number.isInteger(mask) && -2147483648 <= mask && mask <= 2147483647)",
+      "ensures all: (result === 32) === (mask === -1)"
+    ],
+    "findMaskKey": [
+      "numeric int",
+      "requires (Number.isInteger(mask) && -2147483648 <= mask && mask <= 2147483647) && Number.isInteger(key) && -1000 <= key && key <= 1000",
+      "ensures missing: implies(key < 0 || key >= MASK_BITS, result === -1)",
+      "ensures held: implies(result >= 0, (mask & (1 << key)) !== 0)"
+    ]
+  },
+  "typescript/spec/proof-steps.ts": {
+    "readArguments": [
+      "requires Number.isInteger(start) && 0 <= start && start < text.length && text[start] === \"(\"",
+      "ensures count: result.length <= text.length - start"
+    ]
+  },
+  "typescript/spec/specialize.ts": {
+    "dedupe": ["ensures fewer: result.length <= names.length"]
+  },
+  "cli/tlc-arguments.ts": {
+    "splitLikeJava": [
+      "requires separator.length >= 1",
+      "ensures empty: implies(text === \"\", result.length === 1)",
+      "ensures last: result.length === 0 || text === \"\" || result[result.length - 1] !== \"\""
+    ],
+    "getOverlap": [
+      "ensures known: result.every((code) => suppressed.includes(code) && errors.includes(code))"
+    ]
+  },
+  "contracts/program.ts": {
+    "getModuleName": [
+      "requires /^(?:.*\\/)?[\\w-]*\\w\\.tla\\.ts$/.test(fileName)",
+      "ensures word: /^\\w+$/.test(result)"
+    ]
+  },
+  "typescript/spec/library.ts": {
+    "getHeader": ["ensures line: definition.includes(result) && !result.startsWith(\"\\\\*\")"],
+    "getParameters": [
+      "requires (Number.isInteger(arity) && 0 <= arity && arity <= 1073741824) && arity <= 100",
+      "ensures none: implies(arity === 0, result === \"\")",
+      "ensures one: implies(arity === 1, result === \"p1\")"
+    ]
+  },
+  "typescript/spec/module-unit.ts": {
+    "readUint8Slice": [
+      "requires (Number.isInteger(offset) && 0 <= offset && offset <= 1073741824) && (Number.isInteger(length) && 0 <= length && length <= 1073741824) && offset + length <= buf.length",
+      "ensures length: result.length === length"
+    ]
+  },
+  "cli/shared.ts": {
+    "getJavaPath": [
+      "ensures plain: implies(!path.includes(\"/\") && !path.includes(\"\\\\\"), result === path)"
+    ],
+    "toLibraryPath": [
+      "ensures prefix: result.startsWith(directory)",
+      "ensures longer: result.length === directory.length || result.length === directory.length + 1"
+    ]
+  },
+  "community-modules.ts": {
+    "getBitwiseSignature": [
+      "requires (Number.isInteger(arity) && 0 <= arity && arity <= 1073741824) && arity <= 100",
+      "ensures parts: result.includes(method)"
+    ],
+    "findRoot": [
+      "requires parents.length > 0 && Number.isInteger(node) && 0 <= node && node < parents.length",
+      "requires parents.every((parent, index) => Number.isInteger(parent) && 0 <= parent && parent <= index)",
+      "ensures root: parents[result] === result"
+    ]
+  },
+  "contracts/desugar.ts": {
+    "quoteInTag": ["ensures tag: !result.includes(\"@\") && !result.includes(\"*\" + \"/\")"]
+  },
+  "endless-clock.ts": {
+    "addLimits": ["ensures range: left + right - 2n <= result && result <= left + right + 1n"]
+  },
+  "typescript/proof-loops.ts": {
+    "mentions": [
+      "requires name.length > 0",
+      "ensures some: implies(!text.includes(name) && !text.includes(\"\\\"\"), !result)"
+    ]
+  },
+  "typescript/proof-tree.ts": {
+    "getHeldShape": [
+      "ensures none: implies(shapes.length === 0, result === undefined)",
+      "ensures star: implies(result !== undefined, (result ?? \"\").endsWith(\"*\"))"
+    ]
+  },
+  "tableau.ts": {
+    "getDual": ["ensures dual: result !== kind"]
+  },
+  "evaluate.ts": {
+    "isSetOperator": [
+      "ensures operators: implies(result, operator.startsWith(\"\\\\\"))",
+      "ensures intersect: implies(operator === \"\\\\cap\" || operator === \"\\\\cup\" || operator === \"\\\\\", result)",
+      "ensures member: implies(operator === \"\\\\in\", !result)"
+    ]
+  },
+  "typescript/spec/stream.ts": {
+    "getStreamCall": ["ensures name: result.includes(name) && result.endsWith(\"\\\")\")"]
+  },
+  "exit-codes.ts": {
+    "getMessageExitStatus": [
+      "requires (Number.isInteger(code) && 0 <= code && code <= 1073741824)",
+      "ensures status: Number.isInteger(result) && result >= 0 && result <= 255"
+    ]
+  },
+  "java-hash.ts": {
+    "getLongHash": [
+      "ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)",
+      "ensures small: implies(0n <= value && value < 2147483648n, BigInt(result) === value)"
+    ],
+    "getHashMapCapacity": [
+      "numeric int",
+      "requires 0 <= size && size <= 1000000 && 0 <= initialCapacity && initialCapacity <= 1000000",
+      "ensures room: 4 * size <= 3 * result",
+      "ensures initial: result >= initialCapacity"
+    ]
+  },
+  "java-string.ts": {
+    "getDigitValue": [
+      "requires Number.isInteger(code) && \"0\".charCodeAt(0) <= code && code <= \"9\".charCodeAt(0)",
+      "ensures digit: result === code - \"0\".charCodeAt(0)"
+    ]
+  },
+  "prover/first-order.ts": {
+    "getCharacterName": [
+      "requires /^[\\w!#$%&'()*+./:<=>?@\\[\\\\\\]^|~-]$/.test(character)",
+      "ensures word: implies(/^[A-Za-z0-9]$/.test(character), result === undefined)"
+    ],
+    "getSuccessorCount": [
+      "requires /^[0-9]{1,6}$/.test(integer)",
+      "ensures count: Number.isInteger(result) && 0 <= result && result <= 999999"
+    ]
+  },
+  "prover/prep/md5.ts": {
+    "toHex": [
+      "requires (Number.isInteger(word) && -2147483648 <= word && word <= 2147483647)",
+      "ensures length: result.length === 8"
+    ]
+  },
+  "prover/smt/flatten.ts": {
+    "getFlatKey": [
+      "requires (Number.isInteger(depth) && 0 <= depth && depth <= 1073741824)",
+      "ensures quantified: implies(text.includes(\"(forall \") || text.includes(\"(let \"), result === undefined)"
+    ]
+  },
+  "prover/solve.ts": {
+    "getFirstLine": [
+      "ensures none: implies(text === \"\", result === undefined)",
+      "ensures length: implies(result !== undefined, (result ?? \"x\").length >= 1 && (result ?? \"x\").length <= 500)"
+    ]
+  },
+  "sany/generator-expressions.ts": {
+    "getNumeralDigits": [
+      "requires /^[0-9]+$/.test(text)",
+      "ensures some: result.length >= 1 && result.length <= text.length"
+    ]
+  },
+  "sany/lexer.ts": {
+    "escapeLexeme": [
+      "ensures lines: !result.includes(\"\\n\") && !result.includes(\"\\t\")",
+      "ensures word: implies(/^\\w*$/.test(text), result === text)"
+    ],
+    "formatLexicalError": [
+      "requires (Number.isInteger(line) && 0 <= line && line <= 1073741824) && (Number.isInteger(column) && 0 <= column && column <= 1073741824) && (character === undefined || character.length >= 1)",
+      "ensures start: result.startsWith(\"Lexical error at line \")"
+    ]
+  },
+  "step-engine/limbs.ts": {
+    "splitLimbs": [
+      "requires magnitude >= 0n",
+      "ensures none: (result.length === 0) === (magnitude === 0n)",
+      "ensures value: implies(result.length === 1, BigInt(result[0]) === magnitude)"
+    ]
+  },
+  "symmetry.ts": {
+    "getPermutationKey": [
+      "requires permutation.every((item) => Number.isInteger(item) && 0 <= item && item <= 0xffff)",
+      "ensures length: result.length === permutation.length"
+    ]
+  },
+  "tlc/jar-data.ts": {
+    "resolveSynonym": ["ensures plain: implies(name === \"x\" || name === \"\", result === name)"]
+  },
+  "typescript/spec/clock.ts": {
+    "hasUntakenTime": ["ensures some: implies(result, text.length > 0)"]
+  },
+  "typescript/spec/inferred-names.ts": {
+    "isUppercase": [
+      "ensures ascii: implies(name.length === 1 && name >= \"a\" && name <= \"z\", !result)",
+      "ensures capital: implies(name.length === 1 && name >= \"A\" && name <= \"Z\", result)",
+      "ensures some: implies(result, name.length >= 1)"
+    ]
+  },
+  "typescript/spec/module-order.ts": {
+    "getHashKey": ["ensures length: result.length === 8"],
+    "getModuleId": [
+      "requires /^[0-9a-z]{8}$/.test(key)",
+      "ensures range: Number.isInteger(result) && MODULE_ID_BASE <= result && result < 1073741824"
+    ]
+  },
+  "typescript/spec/proof-slice.ts": {
+    "getShape": [
+      "requires (Number.isInteger(arity) && 0 <= arity && arity <= 1073741824) && arity <= 100",
+      "ensures name: result.startsWith(name)",
+      "ensures none: implies(arity === 0, result === name)"
+    ]
+  },
+  "typescript/symbolic/shapes.ts": {
+    "encodeText": [
+      "ensures line: !result.includes(\"\\n\") && !result.includes(\"\\\"\")",
+      "ensures word: implies(/^\\w*$/.test(text), result === text)"
+    ]
+  },
+  "typescript/v8-syntax/regexp.ts": {
+    "isIdentifierStart": [
+      "requires Number.isInteger(codePoint) && 0 <= codePoint",
+      "ensures digit: implies(\"0\".charCodeAt(0) <= codePoint && codePoint <= \"9\".charCodeAt(0), !result)",
+      "ensures outside: implies(codePoint > 0x10ffff, !result)"
+    ],
+    "getCharacter": [
+      "requires codePoint === END || (Number.isInteger(codePoint) && 0 <= codePoint && codePoint <= 0xffff)",
+      "ensures end: implies(codePoint === END, result === \"\")",
+      "ensures one: implies(codePoint !== END, result.length === 1)"
+    ]
+  },
+  "typescript/v8-syntax/scanner.ts": {
+    "isIdentifierPart": [
+      "requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff",
+      "ensures digit: implies(\"0\".charCodeAt(0) <= code && code <= \"9\".charCodeAt(0), result)",
+      "ensures space: implies(-1 <= code && code <= \" \".charCodeAt(0), !result)"
+    ],
+    "isIdentifierStart": [
+      "requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff",
+      "ensures digit: implies(\"0\".charCodeAt(0) <= code && code <= \"9\".charCodeAt(0), !result)",
+      "ensures letter: implies(\"a\".charCodeAt(0) <= code && code <= \"z\".charCodeAt(0), result)"
+    ],
+    "isWhiteSpace": [
+      "requires Number.isInteger(code) && -1 <= code && code <= 0x10ffff",
+      "ensures ascii: implies(0 <= code && code < 128, result === (code === 9 || code === 11 || code === 12 || code === 32))"
+    ]
+  },
+  "typescript/spec/proof-symbols.ts": {
+    "mentions": [
+      "requires /^\\w+$/.test(name)",
+      "ensures some: implies(result, text.includes(name))",
+      "ensures same: implies(text === name, result)"
+    ],
+    "substituteText": [
+      "requires /^\\w+$/.test(parameter)",
+      "ensures same: implies(text === parameter, result === \"(\" + argument + \")\")",
+      "ensures none: implies(!text.includes(parameter), result === text)"
+    ]
+  },
+  "typescript/spec/react.ts": {
+    "readDomIdentEnd": [
+      "requires Number.isInteger(position) && Number.isInteger(limit) && 0 <= position && position <= limit && limit <= text.length",
+      "ensures range: Number.isInteger(result) && position <= result && result <= limit",
+      "ensures stop: result === position || result === limit || (text[result] !== \"a\" && text[result] !== \"0\" && text[result] !== \"$\")"
+    ],
+    "skipDomTrivia": [
+      "requires Number.isInteger(position) && Number.isInteger(limit) && 0 <= position && position <= limit && limit <= text.length",
+      "ensures range: Number.isInteger(result) && position <= result && result <= limit",
+      "ensures stop: result === limit || (text[result] !== \" \" && text[result] !== \"\\n\" && text[result] !== \"\\t\")"
+    ]
+  },
+  "pcal/validate.ts": {
+    "findTokenPair": [
+      "numeric int",
+      "requires Number.isInteger(start)",
+      "ensures line: result === -1 || (Number.isInteger(result) && start <= result && 0 <= result && result < lines.length)",
+      "ensures tokens: implies(result >= 0, lines[result].includes(first) && lines[result].includes(second))"
+    ],
+    "removeTabs": ["ensures count: result.length === lines.length"]
+  },
+  "step-engine/conversion-table.ts": {
+    "getFirstSlot": [
+      "numeric int",
+      "requires (Number.isInteger(hash) && -2147483648 <= hash && hash <= 2147483647)",
+      "requires [1, 3, 7, 15, 31, 63, 127, 255, 511, 1023, 2047, 4095, 8191, 16383, 32767, 65535].includes(mask)",
+      "ensures slot: Number.isInteger(result) && 0 <= result && result <= mask"
+    ]
+  },
+  "typescript/v8-syntax/parser.ts": {
+    "getFunctionKind": [
+      "requires Number.isInteger(subKind) && 0 <= subKind && subKind <= 2",
+      "requires Number.isInteger(flags) && 0 <= flags && flags <= 3",
+      "ensures generator: implies((flags & FUNCTION_FLAG.Generator) !== 0, FUNCTION_KIND.AsyncConciseGeneratorMethod <= result && result <= FUNCTION_KIND.StaticConciseGeneratorMethod)",
+      "ensures async: implies((flags & FUNCTION_FLAG.Async) !== 0, FUNCTION_KIND.AsyncArrowFunction <= result && result <= FUNCTION_KIND.AsyncGeneratorFunction)",
+      "ensures plain: implies(subKind === 0 && flags === 0, result === FUNCTION_KIND.NormalFunction)"
+    ]
+  },
+  "typescript/spec/code-tree.ts": {
+    "grow": [
+      "requires items.length <= 1000000",
+      "ensures length: result.length === 2 * items.length"
+    ]
+  },
+  "tlc/fingerprint.ts": {
+    "areSameLocatedArr": [
+      "ensures same: implies(result, left.length === right.length && forall(0, right.length, (at) => left[at] === right[at]))",
+      "ensures other: implies(!result, left.length !== right.length || !forall(0, right.length, (at) => left[at] === right[at]))"
+    ]
+  },
+  "typescript/spec/zlib-order.ts": {
+    "getOrderView": [
+      "ensures none: implies(config === \"\", result === undefined)",
+      "ensures view: implies(result !== undefined, config.includes(\"VIEW OrderView\"))"
+    ]
+  },
+  "root-key.ts": {
+    "getSanyName": ["ensures kept: implies(name === \"\", result === \"\")"]
+  }
+}

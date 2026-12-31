@@ -1615,6 +1615,10 @@ export const printCodeDefinition = (definition: OperatorDefinition) => {
   return layout.print(0, layout.getCount(), 1);
 };
 
+/**
+ * @requires Number.isInteger(gap) && -1000 <= gap && gap <= 1073741824
+ * @ensures length: Number.isInteger(result) && result >= 0
+ */
 const getGapLength = (gap: number) => (gap === SPACE ? 1 : gap >= 0 ? gap + 1 : 0);
 
 const getStoredHeadLength = (store: CodeStore, node: CodeNode, gap: number) => {
@@ -2376,8 +2380,16 @@ const tokenizeStringChunk = (
   return endToken;
 };
 
+/**
+ * @numeric int
+ * @ensures count: Number.isInteger(result) && 1 <= result && result <= text.length + 1
+ */
 const countLines = (text: string) => {
   let count = 1;
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= text.length && Number.isInteger(count) && 1 <= count && count <= index + 1
+   * @decreases text.length - index
+   */
   for (let index = 0; index < text.length; index++) {
     if (text.charCodeAt(index) === 10) count += 1;
   }

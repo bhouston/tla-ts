@@ -43,9 +43,16 @@ const isAccess = (node: ts.Node): node is Access =>
 const isFunctionNode = (node: ts.Node): node is FunctionNode =>
   ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node);
 
+/**
+ * @ensures prefix: implies(result, path.startsWith(place) && path.length > place.length)
+ * @ensures same: implies(path === place, !result)
+ */
 const isUnderPath = (path: string, place: string) =>
   path.startsWith(place) && /^[.[]/.test(path.slice(place.length));
 
+/**
+ * @ensures same: implies(left === right, result)
+ */
 const isOverlapping = (left: string, right: string) =>
   left === right || isUnderPath(left, right) || isUnderPath(right, left);
 

@@ -88,8 +88,19 @@ const BUILT_IN_SYMBOLS = new Set([
   ),
 ]);
 
+/**
+ * @requires char.length === 1
+ * @ensures ascii: result === ((char.charCodeAt(0) >= 65 && char.charCodeAt(0) <= 90) || (char.charCodeAt(0) >= 97 && char.charCodeAt(0) <= 122) || char === "_")
+ */
 const isLetter = (char: string) => /^[A-Za-z_]$/.test(char);
+/**
+ * @requires char.length <= 1
+ * @ensures ascii: result === (char >= "0" && char <= "9")
+ */
 const isDigit = (char: string) => /^[0-9]$/.test(char);
+/**
+ * @ensures spaces: result === [" ", "\f", "\r"].includes(char)
+ */
 const isSpace = (char: string) => char === " " || char === "\f" || char === "\r";
 
 const BUILT_IN_PREFIXES = new Set(

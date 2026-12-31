@@ -12,6 +12,10 @@ export const getOrderView = (config: string) =>
   config.split("\n").includes(`VIEW ${ORDER_VIEW}`) ? ORDER_VIEW : undefined;
 
 // Node reads UV_THREADPOOL_SIZE with C's atoi.
+/**
+ * @ensures range: 0 < result && result <= MOST_THREADS
+ * @ensures none: implies(setting === undefined, result === DEFAULT_THREADS)
+ */
 const getThreadCount = (setting: string | undefined) => {
   if (setting === undefined) return DEFAULT_THREADS;
   const count = Number.parseInt(setting, 10) || 1;

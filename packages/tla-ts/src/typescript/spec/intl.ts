@@ -113,6 +113,10 @@ const MOST_COMPARES = 250_000;
 const TABLE_SIZE = 200;
 const SHARED_LENGTH = 40;
 
+/**
+ * @ensures zero: implies(value === 0, result === "-0" || result === "0")
+ * @ensures distinct: implies(Object.is(value, -0), result === "-0")
+ */
 const getNumberKey = (value: number) => (Object.is(value, -0) ? "-0" : String(value));
 
 // V8 throws an error of the built-in's own context, which instanceof doesn't match in another.
@@ -149,6 +153,10 @@ const NUMBER_CONSTANTS = new Set([
   "NaN",
 ]);
 
+/**
+ * @requires /^[0-9]{1,9}$/.test(text)
+ * @ensures number: result >= 0 && result <= 999999999
+ */
 const getNumber = (text: string) => Number(text.replaceAll("_", ""));
 
 const getLiteralValue = (node: ts.Expression): { value: unknown } | undefined => {
@@ -1102,9 +1110,19 @@ const getAnswer = (answer: () => string | undefined) => {
 
 const getNumbers = (literals: Literals) => [...literals.numbers.values()];
 
+/**
+ * @requires (Number.isInteger(count) && 0 <= count && count <= 1073741824)
+ * @ensures none: implies(!isEach && !isPairs, result === 0)
+ * @ensures more: result >= 0 && implies(isEach, result >= count)
+ */
 const getEntryCount = (count: number, isEach: boolean, isPairs: boolean) =>
   (isEach ? count : 0) + (isPairs ? count ** 2 : 0);
 
+/**
+ * @ensures clipped: Number.isNaN(result) || (Number.isInteger(result) && Math.abs(result) <= 8.64e15)
+ * @ensures zero: !Object.is(result, -0)
+ * @ensures kept: implies(Number.isInteger(time) && Math.abs(time) <= 8.64e15, result === time)
+ */
 const getTimeClip = (time: number) =>
   !Number.isFinite(time) || Math.abs(time) > 8.64e15 ? Number.NaN : Math.trunc(time) + 0;
 
@@ -2175,6 +2193,10 @@ const getDecodedAnswer = (
   return getServiceAnswer(name, config, method, args, isKey, timeZone);
 };
 
+/**
+ * @ensures space: !result.includes(" ") && !result.includes("\n")
+ * @ensures shorter: result.length <= text.length
+ */
 const getSpacelessText = (text: string) => text.replaceAll(/\s/g, "");
 
 export const getIntlAnswer = (key: Value, timeZone: string) => {
@@ -2353,20 +2375,36 @@ interface IntlDefinitionsCacheEntry {
 }
 const MAX_INTL_DEFS_CACHE = 24;
 const intlDefinitionsCache = new Map<string, IntlDefinitionsCacheEntry>();
+/**
+ * @requires (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647)
+ */
 const hashStr32 = (s: string, h: number): number => {
   const len = s.length;
   h = Math.imul(h ^ len, 16777619);
   if (len <= 32) {
+    /**
+     * @invariant Number.isInteger(i) && 0 <= i && i <= len && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+     * @decreases len - i
+     */
     for (let i = 0; i < len; i++) {
       h = Math.imul(h ^ s.charCodeAt(i), 16777619);
     }
     return h;
   }
+  /**
+   * @invariant Number.isInteger(i) && 0 <= i && i <= 16 && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+   * @decreases 16 - i
+   */
   for (let i = 0; i < 16; i++) {
     h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   }
   const mid = len >>> 1;
   h = Math.imul(h ^ s.charCodeAt(mid), 16777619);
+  /**
+   * @invariant Number.isInteger(i) && len - 16 <= i && i <= len && (Number.isInteger(h) && -2147483648 <= h && h <= 2147483647)
+   * @decreases len - i
+   */
   for (let i = len - 16; i < len; i++) {
     h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   }

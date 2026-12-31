@@ -39,6 +39,11 @@ export type Tree = Leaf | { kind: "branch"; condition: Value; whenTrue: Tree; wh
 
 export const ANY_SHAPE = "*";
 
+/**
+ * @ensures any: implies(shape === "" || shape === "*", result)
+ * @ensures same: implies(shape === written && !shape.endsWith("*"), result)
+ * @ensures prefix: implies(result && !shape.endsWith("*"), written.startsWith(shape))
+ */
 export const isUnder = (shape: string, written: string) => {
   const base = shape.endsWith("*") ? shape.slice(0, -1) : shape;
   return (
@@ -48,6 +53,11 @@ export const isUnder = (shape: string, written: string) => {
   );
 };
 
+/**
+ * @ensures unknown: (result === undefined) === (shape === undefined)
+ * @ensures prefix: implies(shape !== undefined, (result ?? "").startsWith(shape ?? ""))
+ * @ensures star: implies(shape !== undefined && shape.endsWith("*"), result === shape)
+ */
 export const extendShape = (shape: string | undefined, suffix: string) =>
   shape === undefined || shape.endsWith("*") ? shape : `${shape}${suffix}`;
 
@@ -101,6 +111,10 @@ export const prune = (tree: Tree, isKept: (inner: Leaf) => boolean): Tree | unde
   return { ...tree, whenTrue, whenFalse };
 };
 
+/**
+ * @ensures none: implies(label === undefined, result)
+ * @ensures member: implies(result && label !== undefined, labels.some((own) => own === label))
+ */
 export const isOwnLabel = (label: string | undefined, labels: readonly string[]) =>
   label === undefined || labels.includes(label);
 

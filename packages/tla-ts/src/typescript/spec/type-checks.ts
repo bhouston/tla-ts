@@ -87,6 +87,11 @@ export const getFunctionPosition = (node: ts.Node, sourceFile: ts.SourceFile) =>
 
 const CAST_KEY_BASE = 2 ** 26;
 
+/**
+ * @numeric int
+ * @requires 0 <= start && start <= 1000000 && 0 <= end && end <= 1000000
+ * @ensures order: result >= start && result >= end
+ */
 export const getCastKey = (start: number, end: number) => start * CAST_KEY_BASE + end;
 
 const isCast = (node: ts.Node): node is ts.AsExpression | ts.TypeAssertion =>

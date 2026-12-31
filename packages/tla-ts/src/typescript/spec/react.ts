@@ -64,9 +64,17 @@ export interface DomTables {
   readonly initials: readonly number[];
 }
 
+/**
+ * @requires Number.isNaN(code) || (Number.isInteger(code) && 0 <= code && code <= 0xffff)
+ * @ensures letter: result === (("A".charCodeAt(0) <= code && code <= "Z".charCodeAt(0)) || ("a".charCodeAt(0) <= code && code <= "z".charCodeAt(0)) || code === "_".charCodeAt(0) || code === "$".charCodeAt(0))
+ */
 const isDomIdentStart = (code: number) =>
   (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95 || code === 36;
 
+/**
+ * @requires Number.isNaN(code) || (Number.isInteger(code) && 0 <= code && code <= 0xffff)
+ * @ensures word: result === (("0".charCodeAt(0) <= code && code <= "9".charCodeAt(0)) || ("A".charCodeAt(0) <= code && code <= "Z".charCodeAt(0)) || ("a".charCodeAt(0) <= code && code <= "z".charCodeAt(0)) || code === "_".charCodeAt(0) || code === "$".charCodeAt(0))
+ */
 const isDomIdentPart = (code: number) => isDomIdentStart(code) || (code >= 48 && code <= 57);
 
 const skipDomTrivia = (text: string, position: number, limit: number): number => {

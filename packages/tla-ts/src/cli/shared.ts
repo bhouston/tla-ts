@@ -25,6 +25,10 @@ import { SAME_NAME } from "./options";
 
 const GLOB_CHARACTERS = /[*?[{]/;
 
+/**
+ * @ensures dot: implies(result, path.includes("."))
+ * @ensures typescript: implies(path === "a.ts" || path === "a.tsx" || path === "a.mjs", result)
+ */
 export const isProgramPath = (path: string) => /\.(?:[cm]?[jt]s|[jt]sx)$/.test(path);
 
 export const isService = (path: string) =>

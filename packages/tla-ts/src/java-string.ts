@@ -30,10 +30,23 @@ export const parseJavaLong = (text: string) => {
   return BigInt.asIntN(64, value) === value ? value : undefined;
 };
 
+/**
+ * @ensures part: text.includes(result)
+ * @ensures start: result === "" || result.charCodeAt(0) > 0x20
+ */
 export const trimJava = (text: string) => {
   let start = 0;
   let end = text.length;
+  /**
+   * @invariant 0 <= start && start <= end && end === text.length
+   * @decreases end - start
+   */
   while (start < end && text.charCodeAt(start) <= 0x20) start++;
+  /**
+   * @invariant 0 <= start && start <= end && end <= text.length
+   * @invariant start === end || text.charCodeAt(start) > 0x20
+   * @decreases end - start
+   */
   while (start < end && text.charCodeAt(end - 1) <= 0x20) end--;
   return text.slice(start, end);
 };
@@ -58,24 +71,57 @@ const REPLACEMENT_CHARACTER = 0xfffd;
 
 const CHUNK_SIZE = 8192;
 
+/**
+ * @requires (Number.isInteger(b) && 0 <= b && b <= 255)
+ * @ensures range: result === !(0x80 <= b && b <= 0xbf)
+ */
 const isNotContinuation = (b: number) => (b & 0xc0) !== 0x80;
 
+/**
+ * @requires Number.isInteger(b1) && 0xe0 <= b1 && b1 <= 0xef
+ * @requires (Number.isInteger(b2) && 0 <= b2 && b2 <= 255) && (Number.isInteger(b3) && 0 <= b3 && b3 <= 255)
+ * @ensures wellFormed: result === !((b1 === 0xe0 ? 0xa0 : 0x80) <= b2 && b2 <= 0xbf && 0x80 <= b3 && b3 <= 0xbf)
+ */
 const isMalformed3 = (b1: number, b2: number, b3: number) =>
   (b1 === 0xe0 && (b2 & 0xe0) === 0x80) || (b2 & 0xc0) !== 0x80 || (b3 & 0xc0) !== 0x80;
 
+/**
+ * @requires Number.isInteger(b1) && 0xe0 <= b1 && b1 <= 0xef
+ * @requires (Number.isInteger(b2) && 0 <= b2 && b2 <= 255)
+ * @ensures wellFormed: result === !((b1 === 0xe0 ? 0xa0 : 0x80) <= b2 && b2 <= 0xbf)
+ */
 const isMalformed3_2 = (b1: number, b2: number) =>
   (b1 === 0xe0 && (b2 & 0xe0) === 0x80) || (b2 & 0xc0) !== 0x80;
 
+/**
+ * @requires (Number.isInteger(b2) && 0 <= b2 && b2 <= 255) && (Number.isInteger(b3) && 0 <= b3 && b3 <= 255) && (Number.isInteger(b4) && 0 <= b4 && b4 <= 255)
+ * @ensures wellFormed: result === !(0x80 <= b2 && b2 <= 0xbf && 0x80 <= b3 && b3 <= 0xbf && 0x80 <= b4 && b4 <= 0xbf)
+ */
 const isMalformed4 = (b2: number, b3: number, b4: number) =>
   (b2 & 0xc0) !== 0x80 || (b3 & 0xc0) !== 0x80 || (b4 & 0xc0) !== 0x80;
 
+/**
+ * @requires Number.isInteger(b1) && 0xf0 <= b1 && b1 <= 0xf4
+ * @requires (Number.isInteger(b2) && 0 <= b2 && b2 <= 255)
+ * @ensures wellFormed: result === !((b1 === 0xf0 ? 0x90 : 0x80) <= b2 && b2 <= (b1 === 0xf4 ? 0x8f : 0xbf))
+ */
 const isMalformed4_2 = (b1: number, b2: number) =>
   (b1 === 0xf0 && (b2 < 0x90 || b2 > 0xbf)) ||
   (b1 === 0xf4 && (b2 & 0xf0) !== 0x80) ||
   (b2 & 0xc0) !== 0x80;
 
+/**
+ * @requires (Number.isInteger(b3) && 0 <= b3 && b3 <= 255)
+ * @ensures range: result === !(0x80 <= b3 && b3 <= 0xbf)
+ */
 const isMalformed4_3 = (b3: number) => (b3 & 0xc0) !== 0x80;
 
+/**
+ * @numeric int
+ * @requires 0 <= sp && sp <= 1073741824 && sp + nb <= bytes.length
+ * @ensures length: 1 <= result && result < nb
+ * @ensures continuation: implies(result >= 2, 0x80 <= bytes[sp + 1] && bytes[sp + 1] <= 0xbf)
+ */
 const getMalformedLength = (bytes: Uint8Array, sp: number, nb: 3 | 4) => {
   const b1 = bytes[sp];
   const b2 = bytes[sp + 1];

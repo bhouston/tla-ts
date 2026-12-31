@@ -259,6 +259,11 @@ const describeImpurity = (node: ts.Expression) => {
   return `uses ${node.getText()}`;
 };
 
+/**
+ * @ensures kept: result === text || result === "(" + text + ")"
+ * @ensures word: implies(text === "vars" || text.startsWith("<<"), result === text)
+ * @ensures space: implies(text.startsWith("a "), result !== text)
+ */
 const formatSubscript = (text: string) => (/^(\w+$|<<)/.test(text) ? text : `(${text})`);
 
 export type Lowering = ReturnType<typeof createLowering>;

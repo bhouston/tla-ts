@@ -71,6 +71,11 @@ interface Token {
 
 const SyntaxKind = ts.SyntaxKind;
 
+/**
+ * @requires Number.isInteger(unit) && 0 <= unit && unit <= 0xffff
+ * @ensures ascii: implies(unit < 128, result === (unit === " ".charCodeAt(0) || ("\t".charCodeAt(0) <= unit && unit <= "\r".charCodeAt(0))))
+ * @ensures breaks: implies(unit === "\u2028".charCodeAt(0) || unit === "\u2029".charCodeAt(0) || unit === "\ufeff".charCodeAt(0), result)
+ */
 const isKept = (unit: number) =>
   (unit >= 0x09 && unit <= 0x0d) ||
   unit === 0x20 ||
@@ -239,9 +244,21 @@ const INVALID = "ERR_INVALID_TYPESCRIPT_SYNTAX";
 const PARAMETER_MODIFIER_WORD = /\b(?:public|private|protected|readonly|override)\b/;
 const PARAMETER_MODIFIER_WORDS = new RegExp(PARAMETER_MODIFIER_WORD.source, "g");
 
+/**
+ * @requires !Number.isNaN(start) && !Number.isNaN(end)
+ * @requires starts.length <= 1000000 && starts.every((item) => Number.isInteger(item))
+ * @requires starts.every((item, index) => index === 0 || starts[index - 1] <= item)
+ * @ensures found: implies(result, starts.some((item) => start <= item && item < end))
+ */
 const hasStartWithin = (starts: readonly number[], start: number, end: number) => {
   let low = 0;
   let high = starts.length;
+  /**
+   * @invariant Number.isInteger(low) && Number.isInteger(high) && 0 <= low && low <= high && high <= starts.length
+   * @invariant low === 0 || starts[low - 1] < start
+   * @invariant high === starts.length || starts[high] >= start
+   * @decreases BigInt(high - low)
+   */
   while (low < high) {
     const middle = (low + high) >> 1;
     if (starts[middle] < start) low = middle + 1;

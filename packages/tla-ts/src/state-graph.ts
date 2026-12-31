@@ -111,11 +111,17 @@ const joinPieces = (pieces: readonly DumpPiece[]) => {
 
 const COLOR_SCHEME = "paired12";
 
+/**
+ * @ensures plain: implies(!text.includes("\\") && !text.includes("\"") && !text.includes(" "), result.length <= text.length)
+ */
 const escapeDotString = (text: string) =>
   text.replaceAll("\\", "\\\\").replaceAll('"', '\\"').trim();
 
 const getLabelRecord = (state: GraphState) => state.getAlias() ?? state.getRecord();
 
+/**
+ * @ensures line: !result.includes("\n")
+ */
 const toDotLabel = (text: string) => escapeDotString(text).replaceAll("\n", "\\n");
 
 const createPlainWriter = (dump: StateDump, writeFile: WriteFile): StateWriter => {

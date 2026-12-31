@@ -1,13 +1,26 @@
 export const OUT_DEGREE_BUCKETS = 32;
 
+/**
+ * @requires (Number.isInteger(distinctStates) && 0 <= distinctStates && distinctStates <= 1073741824) && (Number.isInteger(generatedStates) && 0 <= generatedStates && generatedStates <= 1073741824) && distinctStates <= generatedStates
+ * @ensures probability: 0 <= result && result <= 1
+ * @ensures none: implies(distinctStates === generatedStates, result === 0)
+ */
 export const getOptimisticProbability = (distinctStates: number, generatedStates: number) =>
   distinctStates * ((generatedStates - distinctStates) / 2 ** 64);
 
 const ACTUAL_PROBABILITY_THRESHOLD = 1e-10;
 
+/**
+ * @requires (Number.isInteger(distinctStates) && 0 <= distinctStates && distinctStates <= 1073741824) && (Number.isInteger(generatedStates) && 0 <= generatedStates && generatedStates <= 1073741824) && distinctStates <= generatedStates
+ * @ensures none: implies(distinctStates === generatedStates, !result)
+ */
 export const isActualProbabilityShown = (distinctStates: number, generatedStates: number) =>
   getOptimisticProbability(distinctStates, generatedStates) >= ACTUAL_PROBABILITY_THRESHOLD;
 
+/**
+ * @ensures point: result.includes(".")
+ * @ensures prefix: result.startsWith(text)
+ */
 const withDecimalPoint = (text: string) => (text.includes(".") ? text : `${text}.0`);
 
 export const toJavaString = (value: number) => {
@@ -17,6 +30,10 @@ export const toJavaString = (value: number) => {
   return `${withDecimalPoint(mantissa)}E${exponent.replace("+", "")}`;
 };
 
+/**
+ * @requires character === undefined || character.length === 1
+ * @ensures digit: result === (character !== undefined && "0".charCodeAt(0) <= character.charCodeAt(0) && character.charCodeAt(0) <= "9".charCodeAt(0))
+ */
 const isDigit = (character: string | undefined) =>
   character !== undefined && character >= "0" && character <= "9";
 

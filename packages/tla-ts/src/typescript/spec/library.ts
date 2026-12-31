@@ -97,6 +97,10 @@ const splitDefinitions = (text: string) =>
     .map((definition) => definition.trimEnd())
     .filter((definition) => HEADER.test(getHeader(definition)));
 
+/**
+ * @ensures prefix: part.startsWith(result)
+ * @ensures some: implies(part !== "", result !== "")
+ */
 const getGroup = (part: string) =>
   part.startsWith("83-regexp")
     ? "83-regexp"
@@ -250,7 +254,15 @@ export const readJsTlaTexts = (directory: string): JsTlaTexts => {
   };
 };
 
+/**
+ * @ensures ascii: result === buffer.every((byte) => byte < 128)
+ */
 const isAsciiBufferFallback = (buffer: Uint8Array) => {
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= buffer.length
+   * @invariant forall(0, index, (at) => buffer[at] < 128)
+   * @decreases buffer.length - index
+   */
   for (let index = 0; index < buffer.length; index++) {
     if (buffer[index] >= 128) return false;
   }

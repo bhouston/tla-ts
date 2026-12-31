@@ -177,6 +177,10 @@ export const getQuantified = (
   return quantifier === "\\A" ? getBinary(EQUAL, domain, EMPTY_SET) : FALSE;
 };
 
+/**
+ * @requires (Number.isInteger(column) && 0 <= column && column <= 1073741824) && column <= 100000
+ * @ensures length: result.length === column
+ */
 export const pad = (column: number) => " ".repeat(column);
 
 export const formatValue = (value: Value, column: number): string => {

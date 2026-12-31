@@ -62,6 +62,11 @@ const formatElement = (element: Value): string => {
   return `<${name}${attributes}>${innerText}${childText}</${name}>`;
 };
 
+/**
+ * @ensures int: (Number.isInteger(result) && -2147483648 <= result && result <= 2147483647) && !Object.is(result, -0)
+ * @ensures kept: implies((Number.isInteger(value) && -2147483648 <= value && value <= 2147483647) && value !== 0, result === value)
+ * @ensures nan: implies(Number.isNaN(value), result === 0)
+ */
 const toCoordinate = (value: number) =>
   Number.isNaN(value) ? 0 : Math.trunc(Math.min(Math.max(value, -(2 ** 31)), 2 ** 31 - 1)) || 0;
 

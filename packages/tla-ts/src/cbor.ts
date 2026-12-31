@@ -62,14 +62,29 @@ const getFunctionValue = (functionValue: FunctionValue): FunctionValue => {
   return createSortedRecord(record.domain, record.range);
 };
 
+/**
+ * @ensures equal: (result === 0) === (left.length === right.length && left.every((byte, index) => byte === right[index]))
+ * @requires left.every((byte) => Number.isInteger(byte) && 0 <= byte && byte <= 255)
+ * @requires right.every((byte) => Number.isInteger(byte) && 0 <= byte && byte <= 255)
+ */
 const compareUnsigned = (left: number[], right: number[]) => {
   const length = Math.min(left.length, right.length);
+  /**
+   * @invariant 0 <= index && index <= length
+   * @invariant forall(0, index, (at) => left[at] === right[at])
+   * @decreases length - index
+   */
   for (let index = 0; index < length; index++) {
     if (left[index] !== right[index]) return left[index] - right[index];
   }
   return left.length - right.length;
 };
 
+/**
+ * @requires left.every((byte) => Number.isInteger(byte) && 0 <= byte && byte <= 255)
+ * @requires right.every((byte) => Number.isInteger(byte) && 0 <= byte && byte <= 255)
+ * @ensures equal: result === (left.length === right.length && left.every((byte, index) => byte === right[index]))
+ */
 const isEqualBytes = (left: number[], right: number[]) => compareUnsigned(left, right) === 0;
 
 const getSetElements = (value: Value) =>

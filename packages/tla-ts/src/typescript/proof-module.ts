@@ -76,6 +76,10 @@ const getHelpers = (texts: readonly string[]) => {
   return HELPERS.filter((helper) => called.has(helper.name));
 };
 
+/**
+ * @ensures name: result.startsWith(name)
+ * @ensures one: implies(items.length === 1, result === name + " == " + items[0])
+ */
 const formatList = (name: string, bullet: string, items: readonly string[]) =>
   items.length === 1
     ? `${name} == ${items[0]}`

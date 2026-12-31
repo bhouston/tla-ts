@@ -192,6 +192,9 @@ export const LEVEL_PREFIXES: Record<Level, string> = {
 
 export const LEVEL_NUMBER_PREFIXES = ["CONSTANT", "STATE", "ACTION", "TEMPORAL"];
 
+/**
+ * @ensures parts: result.startsWith(kind) && result.endsWith("_") && result.includes(name)
+ */
 const getRenamed = (kind: string, name: string) => `${kind}_${name}_`;
 
 const getOriginalLevelFlat = (

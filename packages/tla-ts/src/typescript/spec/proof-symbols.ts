@@ -407,6 +407,11 @@ const getLinear = (symbols: Symbols, value: Value) => {
   return linear;
 };
 
+/**
+ * @ensures some: result === text || result === "(" + text + ")"
+ * @ensures space: implies(text.includes(" "), result !== text)
+ * @ensures empty: result !== ""
+ */
 const wrap = (text: string) => (/^[\w.]+$/.test(text) ? text : `(${text})`);
 
 const createBoolean = (
@@ -787,6 +792,11 @@ const divide = (symbols: Symbols, left: Value, divisor: Value) => {
   return createLinear(symbols, quotient);
 };
 
+/**
+ * @requires Number.isSafeInteger(number)
+ * @ensures negative: implies(number < 0, result.startsWith("(") && result.endsWith(")"))
+ * @ensures digits: result.includes(String(number))
+ */
 const getNumber = (number: number) => (number < 0 ? `(${number})` : String(number));
 
 /** The TLA+ range of interval. */

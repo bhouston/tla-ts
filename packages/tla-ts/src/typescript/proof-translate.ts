@@ -248,6 +248,11 @@ export const describe = (node: ts.Node) => {
   return text.length > 40 ? `${text.slice(0, 37)}...` : text;
 };
 
+/**
+ * @requires (Number.isInteger(count) && 0 <= count && count <= 1073741824)
+ * @ensures one: result.endsWith("s") === (count !== 1)
+ * @ensures number: result.startsWith(String(count))
+ */
 const countArguments = (count: number) => `${count} argument${count === 1 ? "" : "s"}`;
 
 const getFunctionName = (node: FunctionNode) =>
@@ -316,6 +321,10 @@ const isEscaping = (node: ts.Node) => {
   );
 };
 
+/**
+ * @ensures ends: result.startsWith(signature) && result.endsWith(body)
+ * @ensures lines: implies(body.includes("\n"), result === signature + " ==\n  " + body)
+ */
 const joinDefinition = (signature: string, body: string) =>
   body.includes("\n") || signature.length + body.length + 4 > LINE_WIDTH
     ? `${signature} ==\n  ${body}`
@@ -338,6 +347,12 @@ const getFolded = (
     : { ...value, constant };
 };
 
+/**
+ * @requires divisor !== 0n
+ * @ensures exact: implies(dividend === 0n, result === 0n)
+ * @ensures positive: implies(divisor > 0n, result * divisor <= dividend && dividend < (result + 1n) * divisor)
+ * @ensures negative: implies(divisor < 0n, result * divisor >= dividend && dividend > (result + 1n) * divisor)
+ */
 const getFloorQuotient = (dividend: bigint, divisor: bigint) => {
   const quotient = dividend / divisor;
   return quotient * divisor !== dividend && dividend < 0n !== divisor < 0n

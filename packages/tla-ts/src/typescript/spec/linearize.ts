@@ -72,6 +72,10 @@ const getRunningCall = (value: Value): RunningCall => {
   return { id: `${getNumber(getFieldOf(value, FIELDS.slot))} ${call}`, call };
 };
 
+/**
+ * @ensures suffix: id.endsWith(result)
+ * @ensures whole: implies(!id.includes(" "), result === id)
+ */
 const getCallOf = (id: string) => id.slice(id.indexOf(" ") + 1);
 
 const getStarted = (node: CallNode, next: CallNode) =>

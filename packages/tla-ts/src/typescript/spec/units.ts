@@ -32,8 +32,17 @@ export const CHARACTERS = new Map([
   ),
 ]);
 
+/**
+ * @ensures empty: implies(text === "", result)
+ * @ensures characters: implies(result, forall(0, text.length, (at) => text.charCodeAt(at) >= 9 && text.charCodeAt(at) <= 126))
+ */
 export const isTlaString = (text: string): boolean => {
   const length = text.length;
+  /**
+   * @invariant Number.isInteger(index) && 0 <= index && index <= length
+   * @invariant forall(0, index, (at) => text.charCodeAt(at) >= 9 && text.charCodeAt(at) <= 126)
+   * @decreases length - index
+   */
   for (let index = 0; index < length; index++) {
     const code = text.charCodeAt(index);
     if (code < 0x20) {

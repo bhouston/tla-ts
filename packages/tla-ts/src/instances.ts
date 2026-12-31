@@ -510,6 +510,10 @@ interface CopyBinding {
 
 const SUBSTITUTION_SUFFIX = "@SUBSTITUTION";
 
+/**
+ * @ensures prefix: result.startsWith(name)
+ * @ensures distinct: result.length > name.length
+ */
 const getSubstitutionName = (name: string) => `${name}${SUBSTITUTION_SUFFIX}`;
 
 export const getSubstitutedOccurrence = (
@@ -689,6 +693,9 @@ const renameNames = (
   }
 };
 
+/**
+ * @ensures marked: result.startsWith(name) && result.endsWith("@ENABLED")
+ */
 export const getEnabledVariableName = (name: string) => `${name}@ENABLED`;
 
 const getMode = (rewrite: Rewrite, mode: RewriteMode) => rewrite.modes.get(mode) ?? rewrite;

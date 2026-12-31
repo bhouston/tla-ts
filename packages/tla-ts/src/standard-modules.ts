@@ -366,9 +366,15 @@ const sliceSequence = (sequence: string | Value[] | TextUnits, start: number, en
     : createTuple(sequence.slice(start, end));
 };
 
+/**
+ * @ensures names: result.startsWith("The ") && result.includes(name)
+ */
 const getSequenceMessage = (position: string, name: string) =>
   `The ${position}argument of ${name} should be a sequence, but instead it is:`;
 
+/**
+ * @ensures names: result.includes(form) && result.endsWith(":")
+ */
 const getEvaluatingMessage = (form: string, kind: string) =>
   `Evaluating an expression of the form ${form} when s is not a ${kind}:`;
 
