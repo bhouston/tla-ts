@@ -23,8 +23,8 @@
     "@changesets/cli": "^2.30.0",
     "@shadcn/lint": "^0.2.5",
     "@tla-ts/lint-plugin": "workspace:*",
-    "@verifyscript/core": "0.0.24",
-    "verifyscript": "0.0.24",
+    "@verifyscript/core": "0.0.26",
+    "verifyscript": "0.0.26",
     "vite-plus": "1.11.0"
   },
   "packageManager": "pnpm@10.12.1",
